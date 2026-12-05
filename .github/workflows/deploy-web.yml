@@ -1,0 +1,121 @@
+name: Deploy Web Game & Homepage to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_STATUS: "stable"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Godot binary and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/godot-ci
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}-linux-x86_64
+
+      - name: Download Godot and Web export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          TAG="${GODOT_VERSION}-${GODOT_STATUS}"
+          BASE_URL="https://github.com/godotengine/godot/releases/download/${TAG}"
+          BIN_ZIP="Godot_v${TAG}_linux.x86_64.zip"
+          TPL_TPZ="Godot_v${TAG}_export_templates.tpz"
+
+          mkdir -p "$HOME/.cache/godot-ci"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}"
+
+          echo "Downloading ${BIN_ZIP}..."
+          curl -fSL -o "/tmp/${BIN_ZIP}" "${BASE_URL}/${BIN_ZIP}"
+          unzip -q -o "/tmp/${BIN_ZIP}" -d "$HOME/.cache/godot-ci"
+          chmod +x "$HOME/.cache/godot-ci/Godot_v${TAG}_linux.x86_64"
+          rm -f "/tmp/${BIN_ZIP}"
+
+          echo "Downloading ${TPL_TPZ}..."
+          curl -fSL -o "/tmp/${TPL_TPZ}" "${BASE_URL}/${TPL_TPZ}"
+          unzip -q -o "/tmp/${TPL_TPZ}" -d /tmp/godot_tpl
+          mv /tmp/godot_tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}/"
+          rm -rf /tmp/godot_tpl "/tmp/${TPL_TPZ}"
+
+      - name: Import Godot project resources
+        run: |
+          set -euo pipefail
+          GODOT_BIN="$HOME/.cache/godot-ci/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64"
+          "$GODOT_BIN" --version
+          "$GODOT_BIN" --headless --import || true
+          ls -la .godot
+
+      - name: Export Godot Web build
+        run: |
+          set -euo pipefail
+          GODOT_BIN="$HOME/.cache/godot-ci/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64"
+          mkdir -p dist/play
+          "$GODOT_BIN" --headless --export-release "Web" dist/play/index.html
+          ls -lh dist/play
+
+      - name: Assemble official homepage and art assets
+        run: |
+          set -euo pipefail
+          cp site/index.html site/styles.css site/app.js dist/
+          mkdir -p dist/art/anim
+          cp assets/art/*.png assets/art/*.svg dist/art/
+          cp assets/art/anim/hero_*_idle.png assets/art/anim/hero_*_happy.png dist/art/anim/
+          touch dist/.nojekyll
+
+          # Inject a subtle floating link back to the homepage in the Web game page
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("dist/play/index.html")
+          html = p.read_text(encoding="utf-8")
+          snippet = """
+          <a href="../" tabindex="-1" title="返回毛绒大暴走官网" style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:5px 11px;border-radius:999px;background:rgba(255,253,248,0.88);color:#4A3528;border:2px solid #4A3528;font:700 12px/1.2 'Noto Sans SC',system-ui,sans-serif;text-decoration:none;opacity:0.42;transition:opacity .18s ease,transform .18s ease;box-shadow:0 2px 0 #4A3528;" onmouseover="this.style.opacity='1';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='0.42';this.style.transform='none'">🏠 返回官网</a>
+          """
+          if "</body>" in html:
+              html = html.replace("</body>", snippet + "\n</body>", 1)
+          else:
+              html += snippet
+          p.write_text(html, encoding="utf-8")
+          PY
+
+          ls -lh dist dist/play
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
