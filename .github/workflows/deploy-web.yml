@@ -84,13 +84,14 @@ jobs:
           cp assets/art/anim/hero_*_idle.png assets/art/anim/hero_*_happy.png dist/art/anim/
           touch dist/.nojekyll
 
-          # Inject a subtle floating link back to the homepage in the Web game page
+          # Inject a subtle bilingual floating link back to the homepage in the Web game page
           python3 - <<'PY'
           from pathlib import Path
           p = Path("dist/play/index.html")
           html = p.read_text(encoding="utf-8")
           snippet = """
-          <a href="../" tabindex="-1" title="返回毛绒大暴走官网" style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:5px 11px;border-radius:999px;background:rgba(255,253,248,0.88);color:#4A3528;border:2px solid #4A3528;font:700 12px/1.2 'Noto Sans SC',system-ui,sans-serif;text-decoration:none;opacity:0.42;transition:opacity .18s ease,transform .18s ease;box-shadow:0 2px 0 #4A3528;" onmouseover="this.style.opacity='1';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='0.42';this.style.transform='none'">🏠 返回官网</a>
+          <a id="ar-home-pill" href="../" tabindex="-1" title="Back to Homepage" style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:5px 11px;border-radius:999px;background:rgba(255,253,248,0.88);color:#4A3528;border:2px solid #4A3528;font:700 12px/1.2 'Noto Sans SC',system-ui,sans-serif;text-decoration:none;opacity:0.42;transition:opacity .18s ease,transform .18s ease;box-shadow:0 2px 0 #4A3528;" onmouseover="this.style.opacity='1';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='0.42';this.style.transform='none'">🏠 Home</a>
+          <script>(function(){try{var q=new URLSearchParams(location.search).get('lang');var l=q||localStorage.getItem('ar_lang')||'en';var a=document.getElementById('ar-home-pill');if(a){a.href='../?lang='+l;a.textContent=(l==='zh')?'🏠 返回官网':'🏠 Home';}}catch(e){}})();</script>
           """
           if "</body>" in html:
               html = html.replace("</body>", snippet + "\n</body>", 1)

@@ -21,7 +21,7 @@ var uses_left: int = 3
 
 # Noise Tower pulsing timer, Sonic Shield & district title
 var tower_pulse_timer: float = 1.6
-var tower_label: String = "📢 噪音基站! 砸烂它!"
+var tower_label: String = "📢 Noise Tower! Smash It!"
 var shield_active: bool = false
 var shield_break_flash: float = 0.0
 
@@ -62,7 +62,7 @@ func setup(p_type: String, pos: Vector2, tower_hp_scale: float = 1.0) -> void:
 	action_cooldown = 0.0
 	uses_left = 3
 	tower_pulse_timer = 1.6
-	tower_label = "📢 噪音基站! 砸烂它!"
+	tower_label = I18n.t("📢 噪音基站! 砸烂它!", "📢 Noise Tower! Smash It!")
 	shield_active = false
 	shield_break_flash = 0.0
 	onsen_life = 5.0

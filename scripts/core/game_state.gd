@@ -199,30 +199,30 @@ func ensure_input_actions() -> void:
 
 func _is_key_usable_for_action(action_name: String, kc: int) -> Dictionary:
 	if kc == KEY_NONE:
-		return {"ok": false, "reason": "invalid", "message": "无效键位"}
+		return {"ok": false, "reason": "invalid", "message": I18n.t("无效键位", "Invalid key")}
 	if kc in RESERVED_KEYBIND_KEYS:
 		return {
 			"ok": false,
 			"reason": "reserved",
-			"message": "⚠️ [%s] 为移动/选卡/交互保留键，请按其他键（ESC 取消）" % OS.get_keycode_string(kc as Key),
+			"message": I18n.t("⚠️ [%s] 为移动/选卡/交互保留键，请按其他键（ESC 取消）", "⚠️ [%s] is reserved for movement/UI, pick another (ESC to cancel)") % OS.get_keycode_string(kc as Key),
 		}
 	if kc == KEY_SPACE and action_name != "active_skill":
 		return {
 			"ok": false,
 			"reason": "ui_conflict",
-			"message": "⚠️ [Space] 用于菜单确认与默认主动技，不可改绑到「%s」" % String(ACTION_DISPLAY_NAMES.get(action_name, action_name)),
+			"message": I18n.t("⚠️ [Space] 用于菜单确认与默认主动技，不可改绑到「%s」", "⚠️ [Space] cannot be rebound to [%s]") % I18n.tx(String(ACTION_DISPLAY_NAMES.get(action_name, action_name))),
 		}
 	if kc == KEY_TAB and action_name != "toggle_aim":
 		return {
 			"ok": false,
 			"reason": "ui_conflict",
-			"message": "⚠️ [Tab] 为切换瞄准专用键，不可改绑到「%s」" % String(ACTION_DISPLAY_NAMES.get(action_name, action_name)),
+			"message": I18n.t("⚠️ [Tab] 为切换瞄准专用键，不可改绑到「%s」", "⚠️ [Tab] is dedicated to Toggle Aim, cannot bind to [%s]") % I18n.tx(String(ACTION_DISPLAY_NAMES.get(action_name, action_name))),
 		}
 	if kc == KEY_ESCAPE and action_name != "pause_game":
 		return {
 			"ok": false,
 			"reason": "ui_conflict",
-			"message": "⚠️ [ESC] 为全局返回/暂停键，不可改绑到「%s」" % String(ACTION_DISPLAY_NAMES.get(action_name, action_name)),
+			"message": I18n.t("⚠️ [ESC] 为全局返回/暂停键，不可改绑到「%s」", "⚠️ [ESC] is reserved for Back/Pause, cannot bind to [%s]") % I18n.tx(String(ACTION_DISPLAY_NAMES.get(action_name, action_name))),
 		}
 	return {"ok": true}
 
@@ -255,7 +255,7 @@ func get_action_keycodes(action_name: String) -> Array[int]:
 
 func validate_keybind(action_name: String, kc: int, _slot_idx: int = 0) -> Dictionary:
 	if not (action_name in REBINDABLE_ACTIONS):
-		return {"ok": false, "reason": "unknown_action", "message": "未知动作"}
+		return {"ok": false, "reason": "unknown_action", "message": I18n.t("未知动作", "Unknown action")}
 	var chk := _is_key_usable_for_action(action_name, kc)
 	if not bool(chk.get("ok", false)):
 		return chk
@@ -268,9 +268,9 @@ func validate_keybind(action_name: String, kc: int, _slot_idx: int = 0) -> Dicti
 				"ok": false,
 				"reason": "duplicate",
 				"conflict_action": other,
-				"message": "⚠️ [%s] 已被「%s」占用，请换一个键（ESC 取消）" % [
+				"message": I18n.t("⚠️ [%s] 已被「%s」占用，请换一个键（ESC 取消）", "⚠️ [%s] is already bound to [%s] (ESC to cancel)") % [
 					OS.get_keycode_string(kc as Key),
-					String(ACTION_DISPLAY_NAMES.get(other, other)),
+					I18n.tx(String(ACTION_DISPLAY_NAMES.get(other, other))),
 				],
 			}
 	return {"ok": true}
@@ -278,7 +278,7 @@ func validate_keybind(action_name: String, kc: int, _slot_idx: int = 0) -> Dicti
 
 func set_custom_keybind(action_name: String, kc: int, slot_idx: int = 0) -> Dictionary:
 	if not (action_name in REBINDABLE_ACTIONS):
-		return {"ok": false, "reason": "unknown_action", "message": "未知动作"}
+		return {"ok": false, "reason": "unknown_action", "message": I18n.t("未知动作", "Unknown action")}
 	var cur := get_action_keycodes(action_name)
 	if slot_idx == 1 and (kc == KEY_BACKSPACE or kc == KEY_DELETE):
 		var trimmed: Array[int] = []
@@ -433,7 +433,7 @@ func get_action_key_label(action_name: String, mode: String = "auto") -> String:
 			elif mice.size() > 0: res = mice[0]
 			elif pads.size() > 0: res = pads[0]
 		"keyboard":
-			res = "/".join(keys) if keys.size() > 0 else "未绑定"
+			res = "/".join(keys) if keys.size() > 0 else I18n.t("未绑定", "Unbound")
 		"mouse":
 			res = "/".join(mice) if mice.size() > 0 else "?"
 		"gamepad":
@@ -459,10 +459,12 @@ func format_key_tokens(text: String) -> String:
 	var inter := get_action_key_label("interact")
 	out = out.replace("[Space]", "[%s]" % sk)
 	out = out.replace("(Space/右键)", "(%s/右键)" % sk)
+	out = out.replace("(Space/RMB)", "(%s/RMB)" % sk)
 	out = out.replace("[E]", "[%s]" % ult)
 	out = out.replace("(E)", "(%s)" % ult)
 	out = out.replace("[Tab]", "[%s]" % aim)
 	out = out.replace("按 Tab ", "按 %s " % aim)
+	out = out.replace("Press Tab ", "Press %s " % aim)
 	out = out.replace("[F]", "[%s]" % inter)
 	return out
 
@@ -663,13 +665,13 @@ func roll_evolution_choices() -> Array:
 			"id": ev["id"],
 			"can_banish": false,
 			"rarity": 4,
-			"rarity_badge": "🌟 专属进化",
-			"badge": "🌟 %s 专属形态质变" % get_animal_data()["short_name"],
+			"rarity_badge": I18n.t("🌟 专属进化", "🌟 Evolution"),
+			"badge": I18n.t("🌟 %s 专属形态质变", "🌟 %s Hero Evolution") % I18n.tx(get_animal_data()["short_name"]),
 			"icon": ev["icon"],
-			"title": ev["title"],
-			"stat_line": "独立进化池 · 永久改变技能形态",
-			"desc": ev["desc"],
-			"synergy_note": "✨ 绝不稀释流派卡池的专属进化!",
+			"title": I18n.tx(ev["title"]),
+			"stat_line": I18n.t("独立进化池 · 永久改变技能形态", "Dedicated Evo Pool · Permanently transforms skills"),
+			"desc": I18n.tx(ev["desc"]),
+			"synergy_note": I18n.t("✨ 绝不稀释流派卡池的专属进化!", "✨ Exclusive evolution—never dilutes build pool!"),
 			"activates_synergy": true,
 			"color": ev["color"],
 			"card_bg": Color("#FFF8E6"),
@@ -699,13 +701,13 @@ func roll_curse_choices(count: int = 3) -> Array:
 			"archetype": "curse",
 			"can_banish": false,
 			"rarity": 4,
-			"rarity_badge": "🎲 变律遗物",
-			"badge": "🔮 神龛血契 · 唯一变律",
+			"rarity_badge": I18n.t("🎲 变律遗物", "🎲 Curse Relic"),
+			"badge": I18n.t("🔮 神龛血契 · 唯一变律", "🔮 Shrine Blood Pact · Unique Relic"),
 			"icon": up["icon"],
-			"title": up["title"],
+			"title": I18n.tx(up["title"]),
 			"stat_line": format_mods_summary(c_mods),
-			"desc": up["desc"],
-			"synergy_note": "⚡ 改变战斗节奏的高收益契约!",
+			"desc": I18n.tx(up["desc"]),
+			"synergy_note": I18n.t("⚡ 改变战斗节奏的高收益契约!", "⚡ High-reward rule-bending pact!"),
 			"activates_synergy": true,
 			"mods": c_mods,
 			"color": up["color"],
@@ -721,10 +723,10 @@ func roll_shrine_offers(player_hp: float, player_max_hp: float, p_quiet_coins: i
 		{
 			"id": "curse_bargain",
 			"icon": "🩸",
-			"title": "血契遗物祭坛",
-			"cost_line": ("消耗 %d 点生命（不致死）" % hp_cost) if hp_cost > 1 else "激怒 +18 dB 城市分贝",
-			"reward_line": "3 选 1 变律遗物 · +25 🪙",
-			"desc": "献上部分生命（至少保留 1 HP）向黑市神龛求取一枚改变构筑规则的稀有变律遗物！",
+			"title": I18n.t("血契遗物祭坛", "Blood Pact Relic Altar"),
+			"cost_line": (I18n.t("消耗 %d 点生命（不致死）", "Pay %d HP (non-lethal)") % hp_cost) if hp_cost > 1 else I18n.t("激怒 +18 dB 城市分贝", "Spike +18 dB City Noise"),
+			"reward_line": I18n.t("3 选 1 变律遗物 · +25 🪙", "Pick 1 of 3 Curse Relics · +25 🪙"),
+			"desc": I18n.t("献上部分生命（至少保留 1 HP）向黑市神龛求取一枚改变构筑规则的稀有变律遗物！", "Offer some HP (never lethal) to draft a rare rule-bending Curse Relic!"),
 			"hp_cost": hp_cost,
 			"db_cost": db_cost,
 			"coin_reward": 25,
@@ -733,10 +735,10 @@ func roll_shrine_offers(player_hp: float, player_max_hp: float, p_quiet_coins: i
 		{
 			"id": "noise_gamble",
 			"icon": "📢",
-			"title": "喧嚣豪赌 · 黄金宝箱",
-			"cost_line": "城市分贝 +28 dB · 立刻刷出伏兵",
-			"reward_line": "黄金觉醒宝箱 +1 · +35% 怒气 · +20 🪙",
-			"desc": "敲响神龛洪钟引爆周围分贝警报并击退伏兵，换取一颗立即开启的黄金觉醒宝箱！",
+			"title": I18n.t("喧嚣豪赌 · 黄金宝箱", "Noise Gamble · Gold Chest"),
+			"cost_line": I18n.t("城市分贝 +28 dB · 立刻刷出伏兵", "City Noise +28 dB · Ambush Wave"),
+			"reward_line": I18n.t("黄金觉醒宝箱 +1 · +35% 怒气 · +20 🪙", "Gold Chest +1 · +35% Rage · +20 🪙"),
+			"desc": I18n.t("敲响神龛洪钟引爆周围分贝警报并击退伏兵，换取一颗立即开启的黄金觉醒宝箱！", "Ring the shrine bell to trigger an ambush and claim an instant Gold Awakening Chest!"),
 			"db_cost": 28.0,
 			"coin_reward": 20,
 			"rage_reward": 35.0,
@@ -747,10 +749,10 @@ func roll_shrine_offers(player_hp: float, player_max_hp: float, p_quiet_coins: i
 		offers.append({
 			"id": "coin_blessing",
 			"icon": "🪙",
-			"title": "静谧祈愿 · 全能祝福",
-			"cost_line": "消耗 18 枚静音币",
-			"reward_line": "回血 45% + 25 护盾 · -25 dB · 刷新 +1",
-			"desc": "向街头神龛投入静音币，立刻大幅恢复状态、压低城市分贝并获赠选卡刷新次数！",
+			"title": I18n.t("静谧祈愿 · 全能祝福", "Quiet Prayer · Full Blessing"),
+			"cost_line": I18n.t("消耗 18 枚静音币", "Pay 18 Quiet Coins"),
+			"reward_line": I18n.t("回血 45% + 25 护盾 · -25 dB · 刷新 +1", "Heal 45% + 25 Shield · -25 dB · +1 Reroll"),
+			"desc": I18n.t("向街头神龛投入静音币，立刻大幅恢复状态、压低城市分贝并获赠选卡刷新次数！", "Toss Quiet Coins to restore HP & Shield, slash city noise, and gain a draft reroll!"),
 			"coin_cost": 18,
 			"heal_pct": 0.45,
 			"shield_gain": 25.0,
@@ -762,10 +764,10 @@ func roll_shrine_offers(player_hp: float, player_max_hp: float, p_quiet_coins: i
 		offers.append({
 			"id": "safe_bow",
 			"icon": "🙏",
-			"title": "诚心一鞠躬",
-			"cost_line": "无消耗 · 安全祝福",
-			"reward_line": "回复 12 生命 · 城市分贝 -10 dB",
-			"desc": "静音币不足 18 枚时也可虔诚祈祷，稳妥恢复少量状态后继续前进。",
+			"title": I18n.t("诚心一鞠躬", "Humble Bow"),
+			"cost_line": I18n.t("无消耗 · 安全祝福", "Free · Safe Blessing"),
+			"reward_line": I18n.t("回复 12 生命 · 城市分贝 -10 dB", "Heal +12 HP · City Noise -10 dB"),
+			"desc": I18n.t("静音币不足 18 枚时也可虔诚祈祷，稳妥恢复少量状态后继续前进。", "Offer a polite bow for free to recover a bit of HP and calm the street."),
 			"heal_flat": 12.0,
 			"db_drop": 10.0,
 			"color": Color("#7ED9B8"),
@@ -775,10 +777,10 @@ func roll_shrine_offers(player_hp: float, player_max_hp: float, p_quiet_coins: i
 
 func _get_shop_chips() -> Array:
 	return [
-		{"id": "chip_dmg", "icon": "💥", "title": "超频火力芯片", "mods": {"damage": 0.16, "boss_dmg_mult": 0.10}, "cost": 24, "color": Color("#FF8C42"), "desc": "街头改装火力模块，永久提升全伤害与对精英/Boss 威力！"},
-		{"id": "chip_crit", "icon": "🎯", "title": "霓虹精准镜片", "mods": {"crit_chance": 0.11, "attack_speed": 0.10}, "cost": 24, "color": Color("#FF7AA2"), "desc": "暴击与攻速双重强化，暴击溢出自动按 1:2 转为暴伤！"},
-		{"id": "chip_tank", "icon": "🛡️", "title": "加厚防噪绒甲", "mods": {"max_hp": 32.0, "armor": 2.5, "instant_heal": 35.0}, "cost": 20, "color": Color("#7ED9B8"), "desc": "立刻回血并大幅提高最大生命与护甲，硬抗怪潮！"},
-		{"id": "chip_haste", "icon": "⚡", "title": "涡轮冲刺芯片", "mods": {"move_speed": 22.0, "skill_cd_mult": -0.10, "buddy_haste": 0.14}, "cost": 22, "color": Color("#7CC6FE"), "desc": "跑得更快、主动技冷却更短、小队出手更勤快！"},
+		{"id": "chip_dmg", "icon": "💥", "title": I18n.t("超频火力芯片", "Overclock Firepower Chip"), "mods": {"damage": 0.16, "boss_dmg_mult": 0.10}, "cost": 24, "color": Color("#FF8C42"), "desc": I18n.t("街头改装火力模块，永久提升全伤害与对精英/Boss 威力！", "Street-tuned power module boosting all DMG and Elite/Boss damage!")},
+		{"id": "chip_crit", "icon": "🎯", "title": I18n.t("霓虹精准镜片", "Neon Precision Lens"), "mods": {"crit_chance": 0.11, "attack_speed": 0.10}, "cost": 24, "color": Color("#FF7AA2"), "desc": I18n.t("暴击与攻速双重强化，暴击溢出自动按 1:2 转为暴伤！", "Boosts Crit & ATK SPD—overflow Crit converts 1:2 into Crit DMG!")},
+		{"id": "chip_tank", "icon": "🛡️", "title": I18n.t("加厚防噪绒甲", "Padded Quiet Vest"), "mods": {"max_hp": 32.0, "armor": 2.5, "instant_heal": 35.0}, "cost": 20, "color": Color("#7ED9B8"), "desc": I18n.t("立刻回血并大幅提高最大生命与护甲，硬抗怪潮！", "Heals immediately while boosting Max HP & Armor to shrug off swarms!")},
+		{"id": "chip_haste", "icon": "⚡", "title": I18n.t("涡轮冲刺芯片", "Turbo Dash Chip"), "mods": {"move_speed": 22.0, "skill_cd_mult": -0.10, "buddy_haste": 0.14}, "cost": 22, "color": Color("#7CC6FE"), "desc": I18n.t("跑得更快、主动技冷却更短、小队出手更勤快！", "Move faster, cut Skill CD, and speed up your entire buddy squad!")},
 	]
 
 
@@ -791,10 +793,10 @@ func _make_shop_upgrade_item(up: Dictionary, price_scale: float) -> Dictionary:
 		"slot_type": "upgrade",
 		"id": up["id"],
 		"icon": up["icon"],
-		"title": up["title"],
-		"badge": "🎲 黑市禁忌遗物 (风险自担)" if is_curse else ("%s · 商店特供" % rdata["badge"]),
+		"title": I18n.tx(up["title"]),
+		"badge": I18n.t("🎲 黑市禁忌遗物 (风险自担)", "🎲 Black-Market Relic (High Risk)") if is_curse else (I18n.t("%s · 商店特供", "%s · Shop Special") % I18n.tx(rdata["badge"])),
 		"stat_line": format_mods_summary(mods),
-		"desc": up["desc"],
+		"desc": I18n.tx(up["desc"]),
 		"mods": mods,
 		"cost": int(round((34.0 if is_curse else (24.0 if rar == 3 else 36.0)) * price_scale)),
 		"color": up["color"],
@@ -811,10 +813,10 @@ func _make_shop_buddy_item(bid: String, price_scale: float) -> Dictionary:
 		"slot_type": "buddy",
 		"id": bid,
 		"icon": bd["icon"],
-		"title": bd["name"],
-		"badge": "👑 觉醒券 Lv.5" if is_aw else ("🐾 招募券" if lv == 0 else ("⬆️ 升阶券 Lv.%d→%d" % [lv, lv + 1])),
-		"stat_line": bd["role"],
-		"desc": bd["awaken_desc"] if is_aw else bd["desc"],
+		"title": I18n.tx(bd["name"]),
+		"badge": I18n.t("👑 觉醒券 Lv.5", "👑 Awaken Pass Lv.5") if is_aw else (I18n.t("🐾 招募券", "🐾 Recruit Pass") if lv == 0 else (I18n.t("⬆️ 升阶券 Lv.%d→%d", "⬆️ Rank Up Lv.%d→%d") % [lv, lv + 1])),
+		"stat_line": I18n.tx(bd["role"]),
+		"desc": I18n.tx(bd["awaken_desc"] if is_aw else bd["desc"]),
 		"cost": int(round((40.0 if is_aw else (22.0 + float(lv) * 5.0)) * price_scale)),
 		"color": Color("#FFB703") if is_aw else bd["accent"],
 		"locked": false,
@@ -828,7 +830,7 @@ func _make_shop_chip_item(ch: Dictionary, price_scale: float) -> Dictionary:
 		"id": ch["id"],
 		"icon": ch["icon"],
 		"title": ch["title"],
-		"badge": "🔧 改装芯片",
+		"badge": I18n.t("🔧 改装芯片", "🔧 Street Mod"),
 		"stat_line": format_mods_summary(ch["mods"]),
 		"desc": ch["desc"],
 		"mods": ch["mods"],
@@ -845,10 +847,10 @@ func _make_shop_utility_item(uid: String, price_scale: float) -> Dictionary:
 			"slot_type": "utility",
 			"id": "util_draft_pack",
 			"icon": "🎟️",
-			"title": "盲盒控池礼券",
-			"badge": "🎟️ 策略补给",
-			"stat_line": "刷新 +2 次 · 禁用 +1 次 · 怒气 +35%",
-			"desc": "立刻获得 2 次选卡刷新、1 次卡片禁用机会并补充 35% 暴走怒气！",
+			"title": I18n.t("盲盒控池礼券", "Draft Control Voucher"),
+			"badge": I18n.t("🎟️ 策略补给", "🎟️ Utility"),
+			"stat_line": I18n.t("刷新 +2 次 · 禁用 +1 次 · 怒气 +35%", "Rerolls +2 · Banish +1 · Rage +35%"),
+			"desc": I18n.t("立刻获得 2 次选卡刷新、1 次卡片禁用机会并补充 35% 暴走怒气！", "Gain 2 Draft Rerolls, 1 Banish, and +35% Rampage Rage instantly!"),
 			"cost": int(round(16.0 * price_scale)),
 			"color": Color("#C5A3FF"),
 			"locked": false,
@@ -858,10 +860,10 @@ func _make_shop_utility_item(uid: String, price_scale: float) -> Dictionary:
 		"slot_type": "utility",
 		"id": "util_bento",
 		"icon": "🍱",
-		"title": "全糖豪华便当",
-		"badge": "🍱 战地补给",
-		"stat_line": "回复 65 生命 · +30 护盾 · 怒气 +40%",
-		"desc": "瞬间恢复大量生命、叠加厚实护盾并大幅充能大招，备战下一幕！",
+		"title": I18n.t("全糖豪华便当", "Deluxe Sweet Bento"),
+		"badge": I18n.t("🍱 战地补给", "🍱 Field Ration"),
+		"stat_line": I18n.t("回复 65 生命 · +30 护盾 · 怒气 +40%", "Heal +65 HP · +30 Shield · Rage +40%"),
+		"desc": I18n.t("瞬间恢复大量生命、叠加厚实护盾并大幅充能大招，备战下一幕！", "Instantly restore HP, stack a sturdy Shield, and charge Ult for the next act!"),
 		"cost": int(round(14.0 * price_scale)),
 		"color": Color("#7ED9B8"),
 		"locked": false,
@@ -1258,26 +1260,26 @@ static func scale_mods_by_rarity(raw_mods: Dictionary, mult: float) -> Dictionar
 
 static func format_mods_summary(mods: Dictionary) -> String:
 	var labels := {
-		"damage": ["伤害", true],
-		"attack_speed": ["攻速", true],
-		"crit_chance": ["暴击", true],
-		"max_hp": ["生命", false],
-		"armor": ["护甲", false],
-		"move_speed": ["移速", false],
-		"pickup_range": ["拾取", false],
-		"area_mult": ["范围", true],
-		"buddy_haste": ["小队攻频", true],
-		"rage_gain": ["怒气", true],
-		"hp_regen": ["回血/s", false],
-		"skill_cd_mult": ["主动冷却", true],
-		"prop_damage": ["机关威力", true],
-		"silence_bonus": ["静音收益", true],
-		"xp_mult": ["经验", true],
-		"coin_mult": ["静音币", true],
-		"db_resist": ["噪音抗性", true],
-		"boss_dmg_mult": ["精英/Boss伤", true],
-		"instant_heal": ["立刻回血", false],
-		"instant_rage": ["立刻怒气", false],
+		"damage": [I18n.t("伤害", "DMG"), true],
+		"attack_speed": [I18n.t("攻速", "ASPD"), true],
+		"crit_chance": [I18n.t("暴击", "Crit"), true],
+		"max_hp": [I18n.t("生命", "Max HP"), false],
+		"armor": [I18n.t("护甲", "Armor"), false],
+		"move_speed": [I18n.t("移速", "SPD"), false],
+		"pickup_range": [I18n.t("拾取", "Pickup"), false],
+		"area_mult": [I18n.t("范围", "Area"), true],
+		"buddy_haste": [I18n.t("小队攻频", "Squad"), true],
+		"rage_gain": [I18n.t("怒气", "Rage"), true],
+		"hp_regen": [I18n.t("回血/s", "Regen/s"), false],
+		"skill_cd_mult": [I18n.t("主动冷却", "Skill CD"), true],
+		"prop_damage": [I18n.t("机关威力", "Prop DMG"), true],
+		"silence_bonus": [I18n.t("静音收益", "Silence"), true],
+		"xp_mult": [I18n.t("经验", "XP"), true],
+		"coin_mult": [I18n.t("静音币", "Coins"), true],
+		"db_resist": [I18n.t("噪音抗性", "dB Res"), true],
+		"boss_dmg_mult": [I18n.t("精英/Boss伤", "Boss DMG"), true],
+		"instant_heal": [I18n.t("立刻回血", "Heal"), false],
+		"instant_rage": [I18n.t("立刻怒气", "Rage"), false],
 	}
 	var parts: Array[String] = []
 	for k in mods.keys():
@@ -1303,11 +1305,11 @@ func get_stat_saturation_note(mods: Dictionary) -> String:
 	var st := get_stats()
 	var notes: Array[String] = []
 	if mods.has("crit_chance") and float(mods["crit_chance"]) > 0.0 and float(st["crit_chance"]) >= BalanceConfig.MAX_CRIT_CHANCE - 0.001:
-		notes.append("🎯 暴击溢出自动转暴伤×2!")
+		notes.append(I18n.t("🎯 暴击溢出自动转暴伤×2!", "🎯 Crit overflow converts 1:2 to Crit DMG!"))
 	if mods.has("damage") and float(mods["damage"]) > 0.0 and float(st["damage"]) >= BalanceConfig.MAX_DAMAGE_MULT + float(endless_loops) * 0.35:
-		notes.append("⚡ 伤害已入软上限(40%增益)")
+		notes.append(I18n.t("⚡ 伤害已入软上限(40%增益)", "⚡ DMG in soft-cap (40% efficiency)"))
 	if mods.has("attack_speed") and float(mods["attack_speed"]) > 0.0 and float(st["attack_speed"]) >= BalanceConfig.MAX_ATTACK_SPEED + float(endless_loops) * 0.15:
-		notes.append("⚡ 攻速已入软上限(35%增益)")
+		notes.append(I18n.t("⚡ 攻速已入软上限(35%增益)", "⚡ ASPD in soft-cap (35% efficiency)"))
 	return "  ".join(notes)
 
 
@@ -1399,7 +1401,7 @@ func _get_buddy_synergy_note(bid: String) -> Dictionary:
 	for syn in DataCatalog.SYNERGIES:
 		var req: Array = syn["req_buddies"]
 		if bid in req:
-			note = "%s 羁绊：%s" % [syn["icon"], syn["name"]]
+			note = I18n.t("%s 羁绊：%s", "%s Synergy: %s") % [syn["icon"], I18n.tx(syn["name"])]
 			if not buddies.has(bid):
 				var others_ready := true
 				for ob in req:
@@ -1408,11 +1410,11 @@ func _get_buddy_synergy_note(bid: String) -> Dictionary:
 						break
 				if others_ready:
 					activates = true
-					note = "🎉 立刻激活 %s %s!!" % [syn["icon"], syn["name"]]
+					note = I18n.t("🎉 立刻激活 %s %s!!", "🎉 Activates %s %s!!") % [syn["icon"], I18n.tx(syn["name"])]
 			break
 	if not activates and not buddies.has(bid) and buddies.size() == BalanceConfig.MAX_SQUAD_BUDDIES - 1:
 		activates = true
-		note = "🎉 满编激活 🔥 暴走合体冲锋!!"
+		note = I18n.t("🎉 满编激活 🔥 暴走合体冲锋!!", "🎉 Activates 🔥 Full-Squad Stampede!!")
 	return {"note": note, "activates": activates}
 
 
@@ -1462,29 +1464,29 @@ func roll_draft_choices(is_chest: bool = false) -> Array:
 		var arch_tag := ""
 		if b_arch != "" and DataCatalog.BD_ARCHETYPES.has(b_arch):
 			var bad: Dictionary = DataCatalog.BD_ARCHETYPES[b_arch]
-			arch_tag = " · %s%s" % [bad["icon"], bad["short"]]
+			arch_tag = " · %s%s" % [bad["icon"], I18n.tx(bad["short"])]
 		var badge := ""
-		var desc_txt: String = String(bdata["desc"])
+		var desc_txt: String = I18n.tx(String(bdata["desc"]))
 		var syn_note: String = String(syn_info["note"])
 		var rar_val := 2 if cur_lv > 0 else 1
-		var rar_badge := "🐾 小队" if cur_lv == 0 else "⬆️ 升阶"
+		var rar_badge := I18n.t("🐾 小队", "🐾 Squad") if cur_lv == 0 else I18n.t("⬆️ 升阶", "⬆️ Rank Up")
 		if is_swap:
-			badge = "🔄 满编替换入队 (3/3)%s" % arch_tag
-			rar_badge = "🔄 换阵"
+			badge = I18n.t("🔄 满编替换入队 (3/3)%s", "🔄 Squad Swap (3/3)%s") % arch_tag
+			rar_badge = I18n.t("🔄 换阵", "🔄 Swap")
 			rar_val = 2
-			syn_note = "🔄 选定后可替换任意 1 位现有小伙伴（继承旧等级-1，最低Lv.1）"
+			syn_note = I18n.t("🔄 选定后可替换任意 1 位现有小伙伴（继承旧等级-1，最低Lv.1）", "🔄 Replaces 1 existing buddy (inherits old level -1, min Lv.1)")
 			if String(syn_info["note"]) != "":
 				syn_note = String(syn_info["note"]) + "\n" + syn_note
 		elif cur_lv == 0:
-			badge = "🌟 招募(%d/%d)%s" % [buddies.size() + 1, BalanceConfig.MAX_SQUAD_BUDDIES, arch_tag]
+			badge = I18n.t("🌟 招募(%d/%d)%s", "🌟 Recruit(%d/%d)%s") % [buddies.size() + 1, BalanceConfig.MAX_SQUAD_BUDDIES, arch_tag]
 		elif is_awaken:
-			badge = "👑 ★终极觉醒 Lv.5!!"
-			rar_badge = "👑 觉醒"
+			badge = I18n.t("👑 ★终极觉醒 Lv.5!!", "👑 ★Awakened Lv.5!!")
+			rar_badge = I18n.t("👑 觉醒", "👑 Awaken")
 			rar_val = 4
-			desc_txt = String(bdata["awaken_desc"])
+			desc_txt = I18n.tx(String(bdata["awaken_desc"]))
 		else:
-			badge = "⬆️ 升阶 Lv.%d→Lv.%d%s" % [cur_lv, next_lv, arch_tag]
-			desc_txt = "伤害提升、范围扩大、联动更紧密！\n" + desc_txt
+			badge = I18n.t("⬆️ 升阶 Lv.%d→Lv.%d%s", "⬆️ Lv.%d→Lv.%d%s") % [cur_lv, next_lv, arch_tag]
+			desc_txt = I18n.t("伤害提升、范围扩大、联动更紧密！\n", "Higher DMG, wider area & faster synergy!\n") + desc_txt
 		choices.append({
 			"kind": "buddy",
 			"id": bid,
@@ -1494,7 +1496,7 @@ func roll_draft_choices(is_chest: bool = false) -> Array:
 			"rarity_badge": rar_badge,
 			"badge": badge,
 			"icon": bdata["icon"],
-			"title": bdata["name"],
+			"title": I18n.tx(bdata["name"]),
 			"stat_line": "",
 			"desc": desc_txt,
 			"synergy_note": syn_note,
@@ -1535,13 +1537,13 @@ func roll_draft_choices(is_chest: bool = false) -> Array:
 		var ad: Dictionary = DataCatalog.BD_ARCHETYPES[arch_id]
 		var cur_p := int(cur_pts.get(arch_id, 0))
 		var nxt_p := cur_p + 1
-		var bd_note := "%s %s流 (%d→%d)" % [ad["icon"], ad["short"], cur_p, nxt_p]
+		var bd_note := I18n.t("%s %s流 (%d→%d)", "%s %s (%d→%d)") % [ad["icon"], I18n.tx(ad["short"]), cur_p, nxt_p]
 		var hl := false
 		if nxt_p == BalanceConfig.RESONANCE_TIER_1:
-			bd_note = "✨ 立刻激活 %s 2件套：%s!" % [ad["icon"], ad["tier2_name"]]
+			bd_note = I18n.t("✨ 立刻激活 %s 2件套：%s!", "✨ Activates %s 2pc: %s!") % [ad["icon"], I18n.tx(ad["tier2_name"])]
 			hl = true
 		elif nxt_p == BalanceConfig.RESONANCE_TIER_2:
-			bd_note = "🌟 立刻觉醒 %s 4件套：%s!!" % [ad["icon"], ad["tier4_name"]]
+			bd_note = I18n.t("🌟 立刻觉醒 %s 4件套：%s!!", "🌟 Awakens %s 4pc: %s!!") % [ad["icon"], I18n.tx(ad["tier4_name"])]
 			hl = true
 		# Check if reaching 2 points also unlocks a Cross-Archetype Duo Fusion!
 		if nxt_p == BalanceConfig.FUSION_REQ_POINTS:
@@ -1549,7 +1551,7 @@ func roll_draft_choices(is_chest: bool = false) -> Array:
 				var req: Array = f["req"]
 				var other_a := String(req[1]) if String(req[0]) == arch_id else (String(req[0]) if String(req[1]) == arch_id else "")
 				if other_a != "" and int(cur_pts.get(other_a, 0)) >= BalanceConfig.FUSION_REQ_POINTS:
-					bd_note = "💫 解锁双核融合：%s %s!!" % [f["icon"], f["name"]]
+					bd_note = I18n.t("💫 解锁双核融合：%s %s!!", "💫 Unlocks Fusion: %s %s!!") % [f["icon"], I18n.tx(f["name"])]
 					hl = true
 					break
 		var sat_note := get_stat_saturation_note(scaled_mods)
@@ -1561,12 +1563,12 @@ func roll_draft_choices(is_chest: bool = false) -> Array:
 			"archetype": arch_id,
 			"can_banish": true,
 			"rarity": rarity,
-			"rarity_badge": String(rdata["badge"]),
-			"badge": "%s · %s %s流 Lv.%d→%d" % [rdata["badge"], ad["icon"], ad["short"], rk, rk + 1],
+			"rarity_badge": I18n.tx(String(rdata["badge"])),
+			"badge": I18n.t("%s · %s %s流 Lv.%d→%d", "%s · %s %s Lv.%d→%d") % [I18n.tx(rdata["badge"]), ad["icon"], I18n.tx(ad["short"]), rk, rk + 1],
 			"icon": up["icon"],
-			"title": up["title"],
+			"title": I18n.tx(up["title"]),
 			"stat_line": format_mods_summary(scaled_mods),
-			"desc": up["desc"],
+			"desc": I18n.tx(up["desc"]),
 			"synergy_note": bd_note,
 			"activates_synergy": hl,
 			"mods": scaled_mods,
@@ -1581,12 +1583,12 @@ func roll_draft_choices(is_chest: bool = false) -> Array:
 			"id": "supply_box_%d" % choices.size(),
 			"can_banish": false,
 			"rarity": 2,
-			"rarity_badge": "🍱 补给",
-			"badge": "🍱 战地补给包",
+			"rarity_badge": I18n.t("🍱 补给", "🍱 Ration"),
+			"badge": I18n.t("🍱 战地补给包", "🍱 Field Supply"),
 			"icon": "🍱",
-			"title": "能量便当补给",
-			"stat_line": "立刻回血 +60 · 立刻怒气 +40 · 伤害 +6%",
-			"desc": "所有构筑已满级！立刻恢复 60 生命、补充 40% 暴走怒气并永久提升 +6% 伤害！",
+			"title": I18n.t("能量便当补给", "Power Bento Box"),
+			"stat_line": I18n.t("立刻回血 +60 · 立刻怒气 +40 · 伤害 +6%", "Heal +60 · Rage +40 · DMG +6%"),
+			"desc": I18n.t("所有构筑已满级！立刻恢复 60 生命、补充 40% 暴走怒气并永久提升 +6% 伤害！", "All upgrades maxed! Instantly heal 60 HP, gain +40% Rage, and +6% DMG permanently!"),
 			"synergy_note": "",
 			"activates_synergy": false,
 			"mods": {"instant_heal": 60.0, "instant_rage": 40.0, "damage": 0.06},

@@ -9,10 +9,28 @@ func _ready() -> void:
 	GameState.ensure_input_actions()
 	_ui_layer = CanvasLayer.new()
 	add_child(_ui_layer)
+	if I18n != null and not I18n.language_changed.is_connected(_on_language_changed):
+		I18n.language_changed.connect(_on_language_changed)
 	_show_title_screen()
 
 
+func _on_language_changed(_new_lang: String) -> void:
+	if _current_arena != null and is_instance_valid(_current_arena):
+		return
+	if _current_screen is TitleScreen:
+		var was_settings := (_current_screen as TitleScreen)._settings_modal != null and (_current_screen as TitleScreen)._settings_modal.visible
+		_show_title_screen()
+		if was_settings and _current_screen is TitleScreen and (_current_screen as TitleScreen)._settings_modal != null:
+			(_current_screen as TitleScreen)._settings_modal.open_modal()
+	elif _current_screen is TitleSelectScreen:
+		_show_character_select()
+	elif _current_screen is ResultScreen:
+		_show_result_screen()
+
+
 func _exit_tree() -> void:
+	if I18n != null and I18n.language_changed.is_connected(_on_language_changed):
+		I18n.language_changed.disconnect(_on_language_changed)
 	UITheme.clear_cache()
 	ArtAssets.clear_cache()
 	WorldGround.clear_cache()

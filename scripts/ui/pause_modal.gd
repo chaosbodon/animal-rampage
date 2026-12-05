@@ -8,6 +8,7 @@ signal change_animal_requested
 signal return_to_title_requested
 
 var _card: PanelContainer = null
+var _title_label: Label = null
 var _stats_label: Label = null
 var _hint_label: Label = null
 var _bgm_btn: Button = null
@@ -17,6 +18,7 @@ var _resume_btn: Button = null
 var _retry_btn: Button = null
 var _swap_btn: Button = null
 var _back_btn: Button = null
+var _last_player: PlayerAnimal = null
 
 
 func _ready() -> void:
@@ -25,6 +27,36 @@ func _ready() -> void:
 	visible = false
 	theme = UITheme.get_theme()
 	_build_ui()
+	if I18n != null and not I18n.language_changed.is_connected(_on_lang_changed):
+		I18n.language_changed.connect(_on_lang_changed)
+
+
+func _exit_tree() -> void:
+	if I18n != null and I18n.language_changed.is_connected(_on_lang_changed):
+		I18n.language_changed.disconnect(_on_lang_changed)
+
+
+func _on_lang_changed(_new_lang: String) -> void:
+	_refresh_labels()
+	if _last_player != null and is_instance_valid(_last_player):
+		refresh_stats(_last_player)
+
+
+func _refresh_labels() -> void:
+	if _title_label != null:
+		_title_label.text = I18n.t("🐾 逃亡中场休息", "🐾 Paused — Catch Your Breath")
+	if _settings_btn != null:
+		_settings_btn.text = I18n.t("⚙️ 设置", "⚙️ Settings")
+	if _resume_btn != null:
+		_resume_btn.text = I18n.t("▶ 继续狂飙逃离！", "▶ Resume Rampage!")
+	if _retry_btn != null:
+		_retry_btn.text = I18n.t("🔄 重新开局", "🔄 Retry Run")
+	if _swap_btn != null:
+		_swap_btn.text = I18n.t("🐾 换只小动物", "🐾 Swap Hero")
+	if _back_btn != null:
+		_back_btn.text = I18n.t("🏡 返回主菜单", "🏡 Main Menu")
+	sync_audio_buttons()
+	refresh_key_hints()
 
 
 func _build_ui() -> void:
@@ -44,10 +76,11 @@ func _build_ui() -> void:
 	_card.add_child(pv)
 
 	var ptitle := Label.new()
-	ptitle.text = "🐾 逃亡中场休息"
+	ptitle.text = I18n.t("🐾 逃亡中场休息", "🐾 Paused — Catch Your Breath")
 	ptitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ptitle.add_theme_font_size_override("font_size", 24)
 	pv.add_child(ptitle)
+	_title_label = ptitle
 
 	var stat_box := PanelContainer.new()
 	stat_box.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.CARD_WARM, UITheme.OUTLINE_SOFT, 14, 2, 0, 14, 10))
@@ -59,7 +92,10 @@ func _build_ui() -> void:
 	stat_box.add_child(_stats_label)
 
 	_hint_label = Label.new()
-	_hint_label.text = "WASD 移动 · Space/右键 主动技 · E 暴走大招 · Tab 切换瞄准 · M 小地图 · 1/2/3 快选 · R 换卡"
+	_hint_label.text = I18n.t(
+		"WASD 移动 · Space/右键 主动技 · E 暴走大招 · Tab 切换瞄准 · M 小地图 · 1/2/3 快选 · R 换卡",
+		"WASD Move · Space/RMB Skill · E Ult · Tab Aim · M Minimap · 1/2/3 Pick · R Reroll"
+	)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint_label.add_theme_font_size_override("font_size", 12)
 	_hint_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
@@ -87,7 +123,7 @@ func _build_ui() -> void:
 	audio_row.add_child(_sfx_btn)
 
 	var pause_set_btn := Button.new()
-	pause_set_btn.text = "⚙️ 设置"
+	pause_set_btn.text = I18n.t("⚙️ 设置", "⚙️ Settings")
 	UITheme.style_button(pause_set_btn, Color("#FFFDF8"), UITheme.TEXT_MAIN, 14)
 	pause_set_btn.pressed.connect(func():
 		AudioSynth.play_ui_test()
@@ -98,7 +134,7 @@ func _build_ui() -> void:
 
 	var resume_btn := Button.new()
 	resume_btn.custom_minimum_size = Vector2(0, 46)
-	resume_btn.text = "▶ 继续狂飙逃离！"
+	resume_btn.text = I18n.t("▶ 继续狂飙逃离！", "▶ Resume Rampage!")
 	UITheme.style_button(resume_btn, UITheme.MINT, UITheme.TEXT_MAIN, 16)
 	resume_btn.pressed.connect(func(): resume_requested.emit())
 	pv.add_child(resume_btn)
@@ -110,7 +146,7 @@ func _build_ui() -> void:
 
 	var retry_btn := Button.new()
 	retry_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	retry_btn.text = "🔄 重新开局"
+	retry_btn.text = I18n.t("🔄 重新开局", "🔄 Retry Run")
 	UITheme.style_button(retry_btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 14)
 	retry_btn.pressed.connect(func():
 		AudioSynth.set_paused(false)
@@ -122,7 +158,7 @@ func _build_ui() -> void:
 
 	var swap_btn := Button.new()
 	swap_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	swap_btn.text = "🐾 换只小动物"
+	swap_btn.text = I18n.t("🐾 换只小动物", "🐾 Swap Hero")
 	UITheme.style_button(swap_btn, UITheme.SKY, UITheme.TEXT_MAIN, 14)
 	swap_btn.pressed.connect(func():
 		AudioSynth.set_paused(false)
@@ -134,7 +170,7 @@ func _build_ui() -> void:
 
 	var back_btn := Button.new()
 	back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back_btn.text = "🏡 返回主菜单"
+	back_btn.text = I18n.t("🏡 返回主菜单", "🏡 Main Menu")
 	UITheme.style_button(back_btn, UITheme.PINK, UITheme.TEXT_MAIN, 14)
 	back_btn.pressed.connect(func():
 		AudioSynth.set_paused(false)
@@ -214,7 +250,10 @@ func _input(event: InputEvent) -> void:
 
 func refresh_key_hints() -> void:
 	if _hint_label != null:
-		_hint_label.text = "WASD 移动 · [%s]/右键 主动技 · [%s] 暴走大招 · [%s] 切换瞄准 · M 小地图 · 1/2/3 快选" % [
+		_hint_label.text = I18n.t(
+			"WASD 移动 · [%s]/右键 主动技 · [%s] 暴走大招 · [%s] 切换瞄准 · M 小地图 · 1/2/3 快选",
+			"WASD Move · [%s]/RMB Skill · [%s] Ult · [%s] Aim · M Minimap · 1/2/3 Pick"
+		) % [
 			GameState.get_action_key_label("active_skill"),
 			GameState.get_action_key_label("ultimate_skill"),
 			GameState.get_action_key_label("toggle_aim"),
@@ -267,18 +306,18 @@ func handle_input(event: InputEvent) -> bool:
 
 func sync_audio_buttons() -> void:
 	if _bgm_btn != null:
-		_bgm_btn.text = "🎵 背景音乐：开" if AudioSynth.bgm_enabled else "🎵 背景音乐：关"
+		_bgm_btn.text = I18n.t("🎵 背景音乐：开", "🎵 Music: On") if AudioSynth.bgm_enabled else I18n.t("🎵 背景音乐：关", "🎵 Music: Off")
 		UITheme.style_button(_bgm_btn, UITheme.MINT if AudioSynth.bgm_enabled else Color("#E5DDD5"), UITheme.TEXT_MAIN, 14)
 	if _sfx_btn != null:
-		_sfx_btn.text = "🔊 游戏音效：开" if AudioSynth.sfx_enabled else "🔇 游戏音效：关"
+		_sfx_btn.text = I18n.t("🔊 游戏音效：开", "🔊 SFX: On") if AudioSynth.sfx_enabled else I18n.t("🔇 游戏音效：关", "🔇 SFX: Off")
 		UITheme.style_button(_sfx_btn, UITheme.SKY if AudioSynth.sfx_enabled else Color("#E5DDD5"), UITheme.TEXT_MAIN, 14)
 	_wire_focus_neighbors()
 
 
 func open_pause(player: PlayerAnimal) -> void:
+	_last_player = player
+	_refresh_labels()
 	refresh_stats(player)
-	refresh_key_hints()
-	sync_audio_buttons()
 	UIAnimator.pop_in_modal(self, _card)
 	restore_focus(false)
 
@@ -295,38 +334,45 @@ func refresh_stats(player: PlayerAnimal) -> void:
 	var syn_names: Array[String] = []
 	for syn in DataCatalog.SYNERGIES:
 		if String(syn["id"]) in syns:
-			syn_names.append("%s%s" % [syn["icon"], syn["name"]])
+			syn_names.append("%s%s" % [syn["icon"], I18n.tx(syn["name"])])
 	var pts := GameState.get_archetype_points()
 	var bd_parts: Array[String] = []
 	for arch_id in DataCatalog.ARCHETYPE_ORDER:
 		var p: int = int(pts.get(arch_id, 0))
 		if p > 0:
 			var ad: Dictionary = DataCatalog.BD_ARCHETYPES[arch_id]
-			var tier_s := "★4件" if p >= 4 else ("·2件" if p >= 2 else "")
-			bd_parts.append("%s%s(%d%s)" % [ad["icon"], ad["short"], p, tier_s])
+			var tier_s := I18n.t("★4件", "★4pc") if p >= 4 else (I18n.t("·2件", "·2pc") if p >= 2 else "")
+			bd_parts.append("%s%s(%d%s)" % [ad["icon"], I18n.tx(ad["short"]), p, tier_s])
 	var fusions := GameState.get_active_fusions()
 	var fus_names: Array[String] = []
 	for f in DataCatalog.DUO_FUSIONS:
 		if String(f["id"]) in fusions:
-			fus_names.append("%s%s" % [f["icon"], f["name"]])
+			fus_names.append("%s%s" % [f["icon"], I18n.tx(f["name"])])
 	var evo_names: Array[String] = []
 	var hero_evos: Array = DataCatalog.HERO_EVOLUTIONS.get(GameState.animal_id, [])
 	for ev in hero_evos:
 		if String(ev["id"]) in GameState.hero_evolutions:
-			evo_names.append("%s%s" % [ev["icon"], ev["title"]])
-	var syn_str := "、".join(syn_names) if syn_names.size() > 0 else "暂未激活"
-	var bd_str := "  ".join(bd_parts) if bd_parts.size() > 0 else "暂无"
-	var fus_str := "、".join(fus_names) if fus_names.size() > 0 else "任意双流派各 ≥2 点自动解锁！"
-	var evo_str := "、".join(evo_names) if evo_names.size() > 0 else "Lv.4 & 第2幕结束解锁专属形态进化"
+			evo_names.append("%s%s" % [ev["icon"], I18n.tx(ev["title"])])
+	var sep := "、" if I18n.is_zh() else ", "
+	var syn_str := sep.join(syn_names) if syn_names.size() > 0 else I18n.t("暂未激活", "None yet")
+	var bd_str := "  ".join(bd_parts) if bd_parts.size() > 0 else I18n.t("暂无", "None")
+	var fus_str := sep.join(fus_names) if fus_names.size() > 0 else I18n.t("任意双流派各 ≥2 点自动解锁！", "Reach ≥2 pts in any 2 styles to unlock!")
+	var evo_str := sep.join(evo_names) if evo_names.size() > 0 else I18n.t("Lv.4 & 第2幕结束解锁专属形态进化", "Unlocks at Lv.4 & Act 2 Clear")
 	var crit_bonus_pct := int(round(float(st.get("crit_dmg_bonus", 0.0)) * 100.0))
-	var crit_extra := (" (+%d%%暴伤)" % crit_bonus_pct) if crit_bonus_pct > 0 else ""
-	_stats_label.text = (
+	var crit_extra := (I18n.t(" (+%d%%暴伤)", " (+%d%% CDMG)") % crit_bonus_pct) if crit_bonus_pct > 0 else ""
+	_stats_label.text = I18n.t(
 		"❤️ 生命: %d/%d   💥 伤害: %d%%   ⚡ 攻速: %d%%   🎯 暴击: %d%%%s\n" +
 		"🐾 移速: %d   🛡️ 护甲: %.1f   🌊 范围: %d%%   🪙 静音币: %d\n" +
 		"🌟 专属进化: %s\n" +
 		"🧭 BD流派: %s\n" +
 		"💫 双核融合: %s\n" +
-		"✨ 小队羁绊: %s   |   🚫 已禁用: %d 张"
+		"✨ 小队羁绊: %s   |   🚫 已禁用: %d 张",
+		"❤️ HP: %d/%d   💥 DMG: %d%%   ⚡ ASPD: %d%%   🎯 Crit: %d%%%s\n" +
+		"🐾 SPD: %d   🛡️ ARM: %.1f   🌊 Area: %d%%   🪙 Coins: %d\n" +
+		"🌟 Evos: %s\n" +
+		"🧭 Builds: %s\n" +
+		"💫 Fusions: %s\n" +
+		"✨ Synergies: %s   |   🚫 Banished: %d"
 	) % [
 		int(ceil(player.hp)), int(round(player.max_hp)),
 		int(round(float(st["damage"]) * 100.0)),

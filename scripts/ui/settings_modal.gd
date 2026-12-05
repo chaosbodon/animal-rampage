@@ -18,6 +18,14 @@ var _kb_title_lbl: Label = null
 var _rebinding_action: String = ""
 var _rebinding_slot: int = 0
 var _close_btn: Button = null
+var _lang_btn: Button = null
+var _title_lbl: Label = null
+var _a_hdr_lbl: Label = null
+var _m_row_lbl: Label = null
+var _b_row_lbl: Label = null
+var _s_row_lbl: Label = null
+var _v_hdr_lbl: Label = null
+var _gp_lbl: Label = null
 var _kb_reset_btn: Button = null
 var _ok_btn: Button = null
 var _reset_btn: Button = null
@@ -43,7 +51,7 @@ func _process(delta: float) -> void:
 	if _reset_confirm_timer > 0.0:
 		_reset_confirm_timer -= delta
 		if _reset_confirm_timer <= 0.0 and _reset_btn != null:
-			_reset_btn.text = "🗑️ 重置本地存档"
+			_reset_btn.text = I18n.t("🗑️ 重置本地存档", "🗑️ Reset Save Data")
 			UITheme.style_button(_reset_btn, Color("#FFE8E8"), Color("#B8323F"), 13)
 
 
@@ -51,7 +59,7 @@ func open_modal() -> void:
 	_rebinding_action = ""
 	_rebinding_slot = 0
 	if _kb_title_lbl != null:
-		_kb_title_lbl.text = "⌨️ 自定义快捷键（点击按钮后按新键位，ESC 取消）"
+		_kb_title_lbl.text = I18n.t("⌨️ 自定义快捷键（点击按钮后按新键位，ESC 取消）", "⌨️ Keybinds (click then press a new key, ESC to cancel)")
 	if _reset_btn != null:
 		_reset_btn.visible = allow_reset_save
 	_sync_from_state()
@@ -100,7 +108,7 @@ func _try_step_focused_slider_dpad(event: InputEvent) -> bool:
 func _get_focus_ring() -> Array[Control]:
 	var ring: Array[Control] = []
 	var cands: Array[Control] = [
-		_close_btn,
+		_lang_btn, _close_btn,
 		_master_slider, _bgm_slider, _sfx_slider,
 		_fs_btn, _shake_btn, _dmg_num_btn, _aim_btn, _minimap_btn, _hc_bullets_btn,
 		_kb_reset_btn,
@@ -141,13 +149,13 @@ func _input(event: InputEvent) -> void:
 				_rebinding_action = ""
 				_rebinding_slot = 0
 				if _kb_title_lbl != null:
-					_kb_title_lbl.text = "⌨️ 自定义快捷键（已取消改键）"
+					_kb_title_lbl.text = I18n.t("⌨️ 自定义快捷键（已取消改键）", "⌨️ Keybinds (rebind cancelled)")
 				AudioSynth.play("ui_click", -7.0, 0.9)
 				_sync_from_state()
 				_restore_rebind_focus(prev_act, prev_slot)
 			else:
 				if _kb_title_lbl != null:
-					_kb_title_lbl.text = "🎮 手柄键位固定（请按键盘键位，ESC / 手柄B 取消）"
+					_kb_title_lbl.text = I18n.t("🎮 手柄键位固定（请按键盘键位，ESC / 手柄B 取消）", "🎮 Gamepad layout is fixed (press a keyboard key, ESC / B to cancel)")
 				AudioSynth.play("player_hurt", -8.0, 1.35)
 		get_viewport().set_input_as_handled()
 		return
@@ -168,7 +176,7 @@ func _input(event: InputEvent) -> void:
 			_rebinding_action = ""
 			_rebinding_slot = 0
 			if _kb_title_lbl != null:
-				_kb_title_lbl.text = "⌨️ 自定义快捷键（已取消改键）"
+				_kb_title_lbl.text = I18n.t("⌨️ 自定义快捷键（已取消改键）", "⌨️ Keybinds (rebind cancelled)")
 			AudioSynth.play("ui_click", -7.0, 0.9)
 			_sync_from_state()
 			_restore_rebind_focus(prev_act, prev_slot)
@@ -177,7 +185,7 @@ func _input(event: InputEvent) -> void:
 		var res := GameState.set_custom_keybind(_rebinding_action, kc, _rebinding_slot)
 		if not bool(res.get("ok", false)):
 			if _kb_title_lbl != null:
-				_kb_title_lbl.text = String(res.get("message", "⚠️ 该键位不可用，请按其他键（ESC 取消）"))
+				_kb_title_lbl.text = String(res.get("message", I18n.t("⚠️ 该键位不可用，请按其他键（ESC 取消）", "⚠️ Key unavailable, try another (ESC to cancel)")))
 			AudioSynth.play("player_hurt", -8.0, 1.35)
 			get_viewport().set_input_as_handled()
 			return
@@ -185,7 +193,7 @@ func _input(event: InputEvent) -> void:
 		_rebinding_action = ""
 		_rebinding_slot = 0
 		if _kb_title_lbl != null:
-			_kb_title_lbl.text = "⌨️ 自定义快捷键（点击按钮后按新键位，ESC 取消）"
+			_kb_title_lbl.text = I18n.t("⌨️ 自定义快捷键（点击按钮后按新键位，ESC 取消）", "⌨️ Keybinds (click then press a new key, ESC to cancel)")
 		_sync_from_state()
 		_restore_rebind_focus(prev_act, prev_slot)
 		get_viewport().set_input_as_handled()
@@ -257,16 +265,28 @@ func _build_ui() -> void:
 
 	# Header
 	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 8)
 	v.add_child(hdr)
 	var title := Label.new()
-	title.text = "⚙️ 游戏设置中心"
+	title.text = I18n.t("⚙️ 游戏设置中心", "⚙️ Settings")
 	title.add_theme_font_size_override("font_size", 22)
 	hdr.add_child(title)
+	_title_lbl = title
 	var hsp := Control.new()
 	hsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(hsp)
+	_lang_btn = Button.new()
+	_lang_btn.text = "🌐 Language: English" if I18n.is_en() else "🌐 语言：中文"
+	UITheme.style_button(_lang_btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 13)
+	_lang_btn.pressed.connect(func():
+		AudioSynth.play_ui_test()
+		if I18n != null:
+			I18n.toggle_lang()
+		_sync_from_state()
+	)
+	hdr.add_child(_lang_btn)
 	var xbtn := Button.new()
-	xbtn.text = "✖ 关闭"
+	xbtn.text = I18n.t("✖ 关闭", "✖ Close")
 	UITheme.style_button(xbtn, UITheme.PINK, UITheme.TEXT_MAIN, 13)
 	xbtn.pressed.connect(close_modal)
 	hdr.add_child(xbtn)
@@ -281,22 +301,23 @@ func _build_ui() -> void:
 	audio_box.add_child(av)
 
 	var a_hdr := Label.new()
-	a_hdr.text = "🎵 声音与混音"
+	a_hdr.text = I18n.t("🎵 声音与混音", "🎵 Audio & Mix")
 	a_hdr.add_theme_font_size_override("font_size", 15)
 	av.add_child(a_hdr)
+	_a_hdr_lbl = a_hdr
 
-	var r_m := _make_slider_row(av, "🔊 主音量")
-	_master_slider = r_m[0]; _master_lbl = r_m[1]
+	var r_m := _make_slider_row(av, I18n.t("🔊 主音量", "🔊 Master"))
+	_master_slider = r_m[0]; _master_lbl = r_m[1]; _m_row_lbl = r_m[2]
 	_master_slider.value_changed.connect(_on_vol_changed)
 	_master_slider.drag_ended.connect(func(_changed: bool): AudioSynth.save_audio_prefs())
 
-	var r_b := _make_slider_row(av, "🎶 背景音乐")
-	_bgm_slider = r_b[0]; _bgm_lbl = r_b[1]
+	var r_b := _make_slider_row(av, I18n.t("🎶 背景音乐", "🎶 Music"))
+	_bgm_slider = r_b[0]; _bgm_lbl = r_b[1]; _b_row_lbl = r_b[2]
 	_bgm_slider.value_changed.connect(_on_vol_changed)
 	_bgm_slider.drag_ended.connect(func(_changed: bool): AudioSynth.save_audio_prefs())
 
-	var r_s := _make_slider_row(av, "✨ 战斗音效")
-	_sfx_slider = r_s[0]; _sfx_lbl = r_s[1]
+	var r_s := _make_slider_row(av, I18n.t("✨ 战斗音效", "✨ SFX"))
+	_sfx_slider = r_s[0]; _sfx_lbl = r_s[1]; _s_row_lbl = r_s[2]
 	_sfx_slider.value_changed.connect(_on_vol_changed)
 	_sfx_slider.drag_ended.connect(func(_changed: bool):
 		AudioSynth.save_audio_prefs()
@@ -312,9 +333,10 @@ func _build_ui() -> void:
 	vis_box.add_child(vv)
 
 	var v_hdr := Label.new()
-	v_hdr.text = "🖥️ 画面与手感舒适度"
+	v_hdr.text = I18n.t("🖥️ 画面与手感舒适度", "🖥️ Display & Comfort")
 	v_hdr.add_theme_font_size_override("font_size", 14)
 	vv.add_child(v_hdr)
+	_v_hdr_lbl = v_hdr
 
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -395,14 +417,14 @@ func _build_ui() -> void:
 	var kbh := HBoxContainer.new()
 	kbv.add_child(kbh)
 	_kb_title_lbl = Label.new()
-	_kb_title_lbl.text = "⌨️ 自定义快捷键（点击按钮后按新键位，ESC 取消）"
+	_kb_title_lbl.text = I18n.t("⌨️ 自定义快捷键（点击按钮后按新键位，ESC 取消）", "⌨️ Keybinds (click then press a new key, ESC to cancel)")
 	_kb_title_lbl.add_theme_font_size_override("font_size", 12)
 	kbh.add_child(_kb_title_lbl)
 	var kbsp := Control.new()
 	kbsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kbh.add_child(kbsp)
 	var kb_rst := Button.new()
-	kb_rst.text = "↺ 恢复默认"
+	kb_rst.text = I18n.t("🔄 恢复默认", "🔄 Reset")
 	UITheme.style_button(kb_rst, Color("#F3ECE2"), UITheme.TEXT_MAIN, 11)
 	kb_rst.pressed.connect(func():
 		_rebinding_action = ""
@@ -411,7 +433,7 @@ func _build_ui() -> void:
 			SaveManager.set_setting("keybinds", {})
 		GameState.apply_custom_keybinds()
 		if _kb_title_lbl != null:
-			_kb_title_lbl.text = "⌨️ 已恢复全部默认快捷键！"
+			_kb_title_lbl.text = I18n.t("⌨️ 已恢复全部默认快捷键！", "⌨️ All default keybinds restored!")
 		AudioSynth.play_ui_test()
 		_sync_from_state()
 	)
@@ -423,8 +445,7 @@ func _build_ui() -> void:
 	kb_grid.add_theme_constant_override("h_separation", 8)
 	kb_grid.add_theme_constant_override("v_separation", 5)
 	kbv.add_child(kb_grid)
-	for pair in [["active_skill", "⚡ 主动技"], ["ultimate_skill", "🔥 暴走大招"], ["toggle_aim", "🎯 切换瞄准"], ["pause_game", "⏸ 暂停"]]:
-		var act_id := String(pair[0])
+	for act_id in ["active_skill", "ultimate_skill", "toggle_aim", "pause_game"]:
 		var cell := HBoxContainer.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.add_theme_constant_override("separation", 4)
@@ -436,7 +457,7 @@ func _build_ui() -> void:
 			_rebinding_action = act_id
 			_rebinding_slot = 0
 			if _kb_title_lbl != null:
-				_kb_title_lbl.text = "⌨️ 请按「%s」的新主键位（ESC 取消）" % String(pair[1])
+				_kb_title_lbl.text = I18n.t("⌨️ 请按「%s」的新主键位（ESC 取消）", "⌨️ Press new primary key for [%s] (ESC to cancel)") % I18n.tx(String(GameState.ACTION_DISPLAY_NAMES.get(act_id, act_id)))
 			AudioSynth.play("ui_click")
 			_sync_from_state()
 		)
@@ -445,12 +466,12 @@ func _build_ui() -> void:
 
 		var sec_btn := Button.new()
 		sec_btn.custom_minimum_size = Vector2(54, 0)
-		sec_btn.tooltip_text = "副键位（点击改绑副键，Backspace 清除副键）"
+		sec_btn.tooltip_text = I18n.t("副键位（点击改绑副键，Backspace 清除副键）", "Secondary key (click to bind, Backspace to clear)")
 		sec_btn.pressed.connect(func():
 			_rebinding_action = act_id
 			_rebinding_slot = 1
 			if _kb_title_lbl != null:
-				_kb_title_lbl.text = "⌨️ 请按「%s」的副键位（Backspace 清除，ESC 取消）" % String(pair[1])
+				_kb_title_lbl.text = I18n.t("⌨️ 请按「%s」的副键位（Backspace 清除，ESC 取消）", "⌨️ Press secondary key for [%s] (Backspace to clear, ESC to cancel)") % I18n.tx(String(GameState.ACTION_DISPLAY_NAMES.get(act_id, act_id)))
 			AudioSynth.play("ui_click")
 			_sync_from_state()
 		)
@@ -466,8 +487,12 @@ func _build_ui() -> void:
 	gp_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gp_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gp_l.add_theme_font_size_override("font_size", 11)
-	gp_l.text = "🎮 手柄/Steam Deck：左摇杆移动 · 右摇杆瞄准 · A/RB 主动技 · Y/LB 大招 · X 切瞄准 · 商店◀▶+A买/X锁 · Start 暂停"
+	gp_l.text = I18n.t(
+		"🎮 手柄/Steam Deck：左摇杆移动 · 右摇杆瞄准 · A/RB 主动技 · Y/LB 大招 · X 切瞄准 · 商店◀▶+A买/X锁 · Start 暂停",
+		"🎮 Gamepad: L-Stick Move · R-Stick Aim · A/RB Skill · Y/LB Ult · X Aim · Shop ◀▶+A/X · Start Pause"
+	)
 	gp_box.add_child(gp_l)
+	_gp_lbl = gp_l
 
 	# --- Bottom Row: Save Reset + Confirm ---
 	var bot := HBoxContainer.new()
@@ -475,7 +500,7 @@ func _build_ui() -> void:
 	v.add_child(bot)
 
 	_reset_btn = Button.new()
-	_reset_btn.text = "🗑️ 重置本地存档"
+	_reset_btn.text = I18n.t("🗑️ 重置本地存档", "🗑️ Reset Save Data")
 	UITheme.style_button(_reset_btn, Color("#FFE8E8"), Color("#B8323F"), 12)
 	_reset_btn.pressed.connect(_on_reset_pressed)
 	bot.add_child(_reset_btn)
@@ -486,7 +511,7 @@ func _build_ui() -> void:
 
 	var ok_btn := Button.new()
 	ok_btn.custom_minimum_size = Vector2(130, 36)
-	ok_btn.text = "✅ 完成"
+	ok_btn.text = I18n.t("✅ 完成", "✅ Done")
 	UITheme.style_button(ok_btn, UITheme.MINT, UITheme.TEXT_MAIN, 14)
 	ok_btn.pressed.connect(close_modal)
 	bot.add_child(ok_btn)
@@ -525,7 +550,7 @@ func _make_slider_row(parent: VBoxContainer, title_txt: String) -> Array:
 	val_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val_l.add_theme_font_size_override("font_size", 13)
 	row.add_child(val_l)
-	return [sl, val_l]
+	return [sl, val_l, lbl]
 
 
 func _update_focus_neighbors() -> void:
@@ -657,43 +682,78 @@ func _sync_from_state() -> void:
 	_sfx_lbl.text = "%d%%" % int(_sfx_slider.value)
 	_syncing = false
 
+	if _title_lbl != null:
+		_title_lbl.text = I18n.t("⚙️ 游戏设置中心", "⚙️ Settings")
+	if _lang_btn != null:
+		_lang_btn.text = "🌐 Language: English" if I18n.is_en() else "🌐 语言：中文"
+	if _close_btn != null:
+		_close_btn.text = I18n.t("✖ 关闭", "✖ Close")
+	if _a_hdr_lbl != null:
+		_a_hdr_lbl.text = I18n.t("🎵 声音与混音", "🎵 Audio & Mix")
+	if _m_row_lbl != null:
+		_m_row_lbl.text = I18n.t("🔊 主音量", "🔊 Master")
+	if _b_row_lbl != null:
+		_b_row_lbl.text = I18n.t("🎶 背景音乐", "🎶 Music")
+	if _s_row_lbl != null:
+		_s_row_lbl.text = I18n.t("✨ 战斗音效", "✨ SFX")
+	if _v_hdr_lbl != null:
+		_v_hdr_lbl.text = I18n.t("🖥️ 画面与手感舒适度", "🖥️ Display & Comfort")
+	if _kb_reset_btn != null:
+		_kb_reset_btn.text = I18n.t("🔄 恢复默认", "🔄 Reset")
+	if _gp_lbl != null:
+		_gp_lbl.text = I18n.t(
+			"🎮 手柄/Steam Deck：左摇杆移动 · 右摇杆瞄准 · A/RB 主动技 · Y/LB 大招 · X 切瞄准 · 商店◀▶+A买/X锁 · Start 暂停",
+			"🎮 Gamepad: L-Stick Move · R-Stick Aim · A/RB Skill · Y/LB Ult · X Aim · Shop ◀▶+A/X · Start Pause"
+		)
+	if _ok_btn != null:
+		_ok_btn.text = I18n.t("✅ 完成", "✅ Done")
+	if _reset_btn != null and _reset_confirm_timer <= 0.0:
+		_reset_btn.text = I18n.t("🗑️ 重置本地存档", "🗑️ Reset Save Data")
+	if _kb_title_lbl != null and _rebinding_action == "":
+		_kb_title_lbl.text = I18n.t("⌨️ 自定义快捷键（点击按钮后按新键位，ESC 取消）", "⌨️ Keybinds (click then press a new key, ESC to cancel)")
+
 	var fs := bool(SaveManager.get_setting("fullscreen", false)) if SaveManager != null else false
-	_fs_btn.text = "🖥️ 显示：全屏模式" if fs else "🖥️ 显示：窗口模式"
+	_fs_btn.text = I18n.t("🖥️ 显示：全屏模式", "🖥️ Display: Fullscreen") if fs else I18n.t("🖥️ 显示：窗口模式", "🖥️ Display: Windowed")
 	UITheme.style_button(_fs_btn, UITheme.SKY if fs else Color("#FFFDF8"), UITheme.TEXT_MAIN, 13)
 
 	var sh := float(SaveManager.get_setting("shake_scale", 1.0)) if SaveManager != null else 1.0
-	var sh_txt := "强 (100%)" if sh > 0.75 else ("柔 (50%)" if sh > 0.2 else "关闭 (0%)")
-	_shake_btn.text = "📳 震屏强度：%s" % sh_txt
+	var sh_txt := I18n.t("强 (100%)", "High (100%)") if sh > 0.75 else (I18n.t("柔 (50%)", "Soft (50%)") if sh > 0.2 else I18n.t("关闭 (0%)", "Off (0%)"))
+	_shake_btn.text = I18n.t("📳 震屏强度：%s", "📳 Screen Shake: %s") % sh_txt
 	UITheme.style_button(_shake_btn, UITheme.BUTTER if sh > 0.2 else Color("#E9E2D8"), UITheme.TEXT_MAIN, 13)
 
 	var dn := bool(SaveManager.get_setting("show_damage_numbers", true)) if SaveManager != null else true
-	_dmg_num_btn.text = "💥 伤害飘字：开" if dn else "💥 伤害飘字：关"
+	_dmg_num_btn.text = I18n.t("💥 伤害飘字：开", "💥 Damage Popups: On") if dn else I18n.t("💥 伤害飘字：关", "💥 Damage Popups: Off")
 	UITheme.style_button(_dmg_num_btn, UITheme.MINT if dn else Color("#E9E2D8"), UITheme.TEXT_MAIN, 13)
 
-	_aim_btn.text = "🎯 默认瞄准：手动" if GameState.manual_aim else "🎯 默认瞄准：自动"
+	_aim_btn.text = I18n.t("🎯 默认瞄准：手动", "🎯 Default Aim: Manual") if GameState.manual_aim else I18n.t("🎯 默认瞄准：自动", "🎯 Default Aim: Auto")
 	UITheme.style_button(_aim_btn, UITheme.SKY if GameState.manual_aim else UITheme.MINT, UITheme.TEXT_MAIN, 13)
 
 	var mm := bool(SaveManager.get_setting("show_minimap", true)) if SaveManager != null else true
 	if _minimap_btn != null:
-		_minimap_btn.text = "🗺️ 战术小地图：开 [M]" if mm else "🗺️ 战术小地图：关 [M]"
+		_minimap_btn.text = I18n.t("🗺️ 战术小地图：开 [M]", "🗺️ Minimap: On [M]") if mm else I18n.t("🗺️ 战术小地图：关 [M]", "🗺️ Minimap: Off [M]")
 		UITheme.style_button(_minimap_btn, UITheme.MINT if mm else Color("#E9E2D8"), UITheme.TEXT_MAIN, 13)
 
 	var hc := bool(SaveManager.get_setting("high_contrast_bullets", false)) if SaveManager != null else false
 	if _hc_bullets_btn != null:
-		_hc_bullets_btn.text = "🔴 高对比弹幕：开" if hc else "🔴 高对比弹幕：关"
+		_hc_bullets_btn.text = I18n.t("🔴 高对比弹幕：开", "🔴 High-Contrast Bullets: On") if hc else I18n.t("🔴 高对比弹幕：关", "🔴 High-Contrast Bullets: Off")
 		UITheme.style_button(_hc_bullets_btn, UITheme.PINK if hc else Color("#FFFDF8"), UITheme.TEXT_MAIN, 13)
 
-	var kb_labels := {"active_skill": "⚡ 主动技", "ultimate_skill": "🔥 暴走大招", "toggle_aim": "🎯 切换瞄准", "pause_game": "⏸ 暂停"}
+	var kb_labels := {
+		"active_skill": I18n.t("⚡ 主动技", "⚡ Skill"),
+		"ultimate_skill": I18n.t("🔥 暴走大招", "🔥 Ult"),
+		"toggle_aim": I18n.t("🎯 切换瞄准", "🎯 Aim"),
+		"pause_game": I18n.t("⏸ 暂停", "⏸ Pause"),
+	}
 	for act_id in _keybind_btns.keys():
 		var kbtn: Button = _keybind_btns[act_id]
 		var sec_btn: Button = _keybind_sec_btns.get(act_id, null)
 		var keys := GameState.get_action_keycodes(act_id)
 		var prim_lbl := OS.get_keycode_string(keys[0] as Key) if keys.size() >= 1 else GameState.get_action_key_label(act_id, "primary")
 		if _rebinding_action == act_id and _rebinding_slot == 0:
-			kbtn.text = "%s：⏳ 按键..." % kb_labels[act_id]
+			kbtn.text = I18n.t("%s：⏳ 按键...", "%s: ⏳ Key...") % kb_labels[act_id]
 			UITheme.style_button(kbtn, UITheme.BUTTER, UITheme.TEXT_MAIN, 12)
 		else:
-			kbtn.text = "%s：[%s]" % [kb_labels[act_id], prim_lbl]
+			kbtn.text = "%s: [%s]" % [kb_labels[act_id], prim_lbl]
 			UITheme.style_button(kbtn, Color("#FFFDF8"), UITheme.TEXT_MAIN, 12)
 		if sec_btn != null:
 			if _rebinding_action == act_id and _rebinding_slot == 1:
@@ -706,7 +766,7 @@ func _sync_from_state() -> void:
 				sec_btn.text = "RMB"
 				UITheme.style_button(sec_btn, Color("#F3ECE2"), UITheme.TEXT_MUTED, 10)
 			else:
-				sec_btn.text = "+副"
+				sec_btn.text = I18n.t("+副", "+Alt")
 				UITheme.style_button(sec_btn, Color("#F3ECE2"), UITheme.TEXT_MUTED, 10)
 	_update_focus_neighbors()
 
@@ -723,13 +783,13 @@ func _on_vol_changed(_v: float) -> void:
 func _on_reset_pressed() -> void:
 	if _reset_confirm_timer <= 0.0:
 		_reset_confirm_timer = 3.2
-		_reset_btn.text = "⚠️ 再点一次确认清空!"
+		_reset_btn.text = I18n.t("⚠️ 再点一次确认清空!", "⚠️ Click again to confirm!")
 		UITheme.style_button(_reset_btn, Color("#FF5964"), Color.WHITE, 13)
 		AudioSynth.play_ui_test()
 	else:
 		_reset_confirm_timer = 0.0
 		if SaveManager != null:
 			SaveManager.reset_save_data()
-		_reset_btn.text = "✅ 存档已重置"
+		_reset_btn.text = I18n.t("✅ 存档已重置", "✅ Save Reset")
 		UITheme.style_button(_reset_btn, UITheme.MINT, UITheme.TEXT_MAIN, 13)
 		save_reset_completed.emit()

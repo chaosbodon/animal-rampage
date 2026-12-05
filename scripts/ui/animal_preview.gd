@@ -75,16 +75,16 @@ func trigger_pet() -> void:
 		})
 
 	var quips: Array = DataCatalog.ANIMALS[animal_id]["pet_quips"]
-	_speech_text = String(quips[_pet_count % quips.size()])
+	_speech_text = I18n.tx(String(quips[_pet_count % quips.size()]))
 	# Petting grants Hero Bond XP up to per-run-cycle cap (keeps animations/SFX/hearts active!)
 	if SaveManager != null:
 		var pet_res := SaveManager.try_add_pet_bond_xp(animal_id, 4)
 		if bool(pet_res.get("leveled_up", false)):
-			_speech_text = "💕 亲密度升级 Lv.%d!! 实力更强啦!" % SaveManager.get_hero_bond_level(animal_id)
+			_speech_text = I18n.t("💕 亲密度升级 Lv.%d!! 实力更强啦!", "💕 Bond Lv.%d!! Power up!") % SaveManager.get_hero_bond_level(animal_id)
 			AudioSynth.play("achievement", -5.0)
 		elif int(pet_res.get("granted", 0)) == 0 and not _pet_cap_warned:
 			_pet_cap_warned = true
-			_speech_text = "💕 撸毛上限已满~ 跑完一局再继续培养亲密度吧！"
+			_speech_text = I18n.t("💕 撸毛上限已满~ 跑完一局再继续培养亲密度吧！", "💕 Pet limit reached! Finish a run to bond more!")
 	_speech_timer = 2.4
 	petted.emit(_speech_text)
 	queue_redraw()
@@ -96,7 +96,7 @@ func trigger_skill_demo() -> void:
 	_squash = Vector2(1.32, 0.72)
 	var center := Vector2(size.x * 0.5, size.y * 0.56)
 	var adata: Dictionary = DataCatalog.ANIMALS[animal_id]
-	_speech_text = "%s %s！" % [adata["skill_icon"], adata["skill_name"]]
+	_speech_text = "%s %s!" % [adata["skill_icon"], I18n.tx(String(adata["skill_name"]))]
 	_speech_timer = 1.8
 
 	match animal_id:
@@ -333,6 +333,6 @@ func _draw() -> void:
 		draw_string(f, bp + Vector2(-tsz.x * 0.5, 5.0), _speech_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UITheme.TEXT_MAIN)
 	elif interactive_pet and show_pet_hint:
 		var f := UITheme.get_font()
-		var hint := "👆 点击小动物摸摸头！"
+		var hint := I18n.t("👆 点击小动物摸摸头！", "👆 Click to pet!")
 		var hsz := f.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
 		draw_string(f, Vector2(size.x * 0.5 - hsz.x * 0.5, size.y - 6.0), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UITheme.TEXT_MUTED)

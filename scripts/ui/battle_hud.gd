@@ -344,7 +344,7 @@ func _build_hud() -> void:
 	ev.add_child(erow)
 
 	_escape_label = Label.new()
-	_escape_label.text = "🏙️ 第1幕 · 喧闹居民街区 · 逃离 0%"
+	_escape_label.text = I18n.t("🏙️ 第1幕 · 喧闹居民街区 · 逃离 0%", "🏙️ Act 1 · Noisy Suburbs · 0%")
 	_escape_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_escape_label.clip_text = true
 	_escape_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -404,7 +404,7 @@ func _build_hud() -> void:
 	_last_ult_ui_state = -1
 
 	_db_state_label = Label.new()
-	_db_state_label.text = "街区喧闹"
+	_db_state_label.text = I18n.t("街区喧闹", "Bustling")
 	_db_state_label.add_theme_font_size_override("font_size", 12)
 	_db_state_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	db_row.add_child(_db_state_label)
@@ -473,7 +473,7 @@ func _build_hud() -> void:
 	btn_row.add_child(_sfx_btn)
 
 	var pause_btn := Button.new()
-	pause_btn.text = "⏸ 暂停"
+	pause_btn.text = I18n.t("⏸ 暂停", "⏸ Pause")
 	_mark_no_focus_hud_btn(pause_btn)
 	UITheme.style_button(pause_btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 14, false)
 	pause_btn.pressed.connect(func(): pause_requested.emit())
@@ -607,7 +607,7 @@ func _build_hud() -> void:
 	mom_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mom_panel.add_child(mom_v)
 	_momentum_label = Label.new()
-	_momentum_label.text = "⚡ 暴走动能 100%"
+	_momentum_label.text = I18n.t("⚡ 暴走动能 100%", "⚡ Momentum 100%")
 	_momentum_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_momentum_label.clip_text = true
 	_momentum_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -690,6 +690,34 @@ func _build_hud() -> void:
 
 	sync_aim_button()
 	sync_audio_buttons()
+	if I18n != null and not I18n.language_changed.is_connected(_on_lang_changed):
+		I18n.language_changed.connect(_on_lang_changed)
+
+
+func _exit_tree() -> void:
+	if I18n != null and I18n.language_changed.is_connected(_on_lang_changed):
+		I18n.language_changed.disconnect(_on_lang_changed)
+
+
+func _on_lang_changed(_new_lang: String) -> void:
+	_hud_cache.clear()
+	_last_hp_i = -1
+	_last_esc_state = -1
+	_last_combo_state = -1
+	_last_db_zone = -1
+	_last_sk_ready = -1
+	_last_ult_ui_state = -1
+	_last_inter_id = -1
+	_last_mom_zone = -1
+	_last_boss_id = -1
+	_last_buff_aid = ""
+	if _pause_btn != null:
+		_pause_btn.text = I18n.t("⏸ 暂停", "⏸ Pause")
+	sync_aim_button()
+	sync_audio_buttons()
+	_refresh_tutorial_text()
+	rebuild_squad_dock()
+	update_hud()
 
 
 func queue_toast(ach_data: Dictionary) -> void:
@@ -705,7 +733,7 @@ func step_toast(delta: float) -> void:
 			_toast_panel.visible = false
 	if _toast_timer <= 0.0 and _toast_queue.size() > 0:
 		var item: Dictionary = _toast_queue.pop_front()
-		_toast_label.text = "🏆 成就解锁：%s %s（+%d 🌻阳光花朵！）" % [item["icon"], item["title"], int(item["reward"])]
+		_toast_label.text = I18n.t("🏆 成就解锁：%s %s（+%d 🌻阳光花朵！）", "🏆 Trophy Unlocked: %s %s (+%d 🌻!)") % [item["icon"], I18n.tx(item["title"]), int(item["reward"])]
 		_toast_panel.visible = true
 		_update_banner_bounds(_get_viewport_width())
 		UIAnimator.punch(_toast_panel, 1.15, 0.30)
@@ -889,7 +917,7 @@ func sync_aim_button() -> void:
 	var k := GameState.get_action_key_label("toggle_aim")
 	if k.find("/") >= 0:
 		k = k.split("/")[0]
-	_aim_btn.text = ("🎯 手动 [%s]" % k) if GameState.manual_aim else ("🎯 自动 [%s]" % k)
+	_aim_btn.text = (I18n.t("🎯 手动 [%s]", "🎯 Manual [%s]") % k) if GameState.manual_aim else (I18n.t("🎯 自动 [%s]", "🎯 Auto [%s]") % k)
 	_mark_no_focus_hud_btn(_aim_btn)
 	UITheme.style_button(_aim_btn, UITheme.SKY if GameState.manual_aim else UITheme.MINT, UITheme.TEXT_MAIN, 14, false)
 	_apply_hud_btn_responsive_style(_aim_btn, _last_narrow == 1, 14)
@@ -897,12 +925,12 @@ func sync_aim_button() -> void:
 
 func sync_audio_buttons() -> void:
 	if _bgm_btn != null:
-		_bgm_btn.text = "🎵 音乐" if AudioSynth.bgm_enabled else "🎵 关"
+		_bgm_btn.text = I18n.t("🎵 音乐", "🎵 BGM") if AudioSynth.bgm_enabled else I18n.t("🎵 关", "🎵 Off")
 		_mark_no_focus_hud_btn(_bgm_btn)
 		UITheme.style_button(_bgm_btn, UITheme.CARD_WARM if AudioSynth.bgm_enabled else Color("#E5DDD5"), UITheme.TEXT_MAIN, 14, false)
 		_apply_hud_btn_responsive_style(_bgm_btn, _last_narrow == 1, 14)
 	if _sfx_btn != null:
-		_sfx_btn.text = "🔊 音效" if AudioSynth.sfx_enabled else "🔇 关"
+		_sfx_btn.text = I18n.t("🔊 音效", "🔊 SFX") if AudioSynth.sfx_enabled else I18n.t("🔇 关", "🔇 Off")
 		_mark_no_focus_hud_btn(_sfx_btn)
 		UITheme.style_button(_sfx_btn, UITheme.CARD_WARM if AudioSynth.sfx_enabled else Color("#E5DDD5"), UITheme.TEXT_MAIN, 14, false)
 		_apply_hud_btn_responsive_style(_sfx_btn, _last_narrow == 1, 14)
@@ -930,16 +958,25 @@ func _refresh_tutorial_text() -> void:
 		return
 	var sk := GameState.get_action_key_label("active_skill")
 	var ult := GameState.get_action_key_label("ultimate_skill")
-	var alt_tip := "" if GameState.last_input_device == "gamepad" else "或右键"
+	var alt_tip := "" if GameState.last_input_device == "gamepad" else I18n.t("或右键", "or RMB ")
 	match tutorial_step:
 		0:
-			_tutorial_label.text = "💡 新手引导 (1/3)：WASD / 左摇杆走位，按 [%s] %s释放萌宠招牌技！" % [sk, alt_tip]
+			_tutorial_label.text = I18n.t(
+				"💡 新手引导 (1/3)：WASD / 左摇杆走位，按 [%s] %s释放萌宠招牌技！",
+				"💡 Tip (1/3): Move with WASD / Stick, press [%s] %sto use your Active Skill!"
+			) % [sk, alt_tip]
 			_tutorial_panel.visible = true
 		1:
-			_tutorial_label.text = "💡 新手引导 (2/3)：撞飞单车/小黄车砸碎基站护盾，或打爆消防栓降噪≤50dB！"
+			_tutorial_label.text = I18n.t(
+				"💡 新手引导 (2/3)：撞飞单车/小黄车砸碎基站护盾，或打爆消防栓降噪≤50dB！",
+				"💡 Tip (2/3): Kick bikes/taxis into Noise Towers to break shields, or burst hydrants to ≤50 dB!"
+			)
 			_tutorial_panel.visible = true
 		2:
-			_tutorial_label.text = "💡 新手引导 (3/3)：满怒气按 [%s] 释放暴走大招！收集 🪙静音币 在幕间补给车大采购！" % ult
+			_tutorial_label.text = I18n.t(
+				"💡 新手引导 (3/3)：满怒气按 [%s] 释放暴走大招！收集 🪙静音币 在幕间补给车大采购！",
+				"💡 Tip (3/3): Press [%s] at full Rage for your Ult! Spend 🪙 Coins at Street Supply Vans!"
+			) % ult
 			_tutorial_panel.visible = true
 		_:
 			_tutorial_panel.visible = false
@@ -964,7 +1001,7 @@ func rebuild_squad_dock() -> void:
 		_squad_dock_hbox.remove_child(c)
 		c.queue_free()
 	var lbl := Label.new()
-	lbl.text = "🐾小队(%d/%d)" % [GameState.buddies.size(), BalanceConfig.MAX_SQUAD_BUDDIES]
+	lbl.text = I18n.t("🐾小队(%d/%d)", "🐾Squad(%d/%d)") % [GameState.buddies.size(), BalanceConfig.MAX_SQUAD_BUDDIES]
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -977,7 +1014,7 @@ func rebuild_squad_dock() -> void:
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#FFF7DC") if is_aw else Color("#F7F2EB"), Color("#FFB703") if is_aw else bd["accent"], 9, 2, 0, 6, 3))
 		var cl := Label.new()
-		cl.text = "%s%s" % [bd["icon"], "★觉醒" if is_aw else ("Lv%d" % lv)]
+		cl.text = "%s%s" % [bd["icon"], I18n.t("★觉醒", "★MAX") if is_aw else ("Lv%d" % lv)]
 		cl.add_theme_font_size_override("font_size", 11)
 		cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_child(cl)
@@ -987,7 +1024,7 @@ func rebuild_squad_dock() -> void:
 		evc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		evc.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#FFF3CC"), Color("#FFB703"), 9, 2, 0, 6, 3))
 		var evl := Label.new()
-		evl.text = "🌟进化×%d" % GameState.hero_evolutions.size()
+		evl.text = I18n.t("🌟进化×%d", "🌟Evo×%d") % GameState.hero_evolutions.size()
 		evl.add_theme_font_size_override("font_size", 11)
 		evl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		evc.add_child(evl)
@@ -1024,7 +1061,7 @@ func rebuild_squad_dock() -> void:
 				fc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				fc.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#FFF3D6"), f["color"], 8, 2, 0, 6, 2))
 				var fl := Label.new()
-				fl.text = "💫%s" % f["name"]
+				fl.text = "💫%s" % I18n.tx(f["name"])
 				fl.add_theme_font_size_override("font_size", 11)
 				fl.add_theme_color_override("font_color", UITheme.OUTLINE)
 				fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1038,7 +1075,7 @@ func rebuild_squad_dock() -> void:
 				sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				sc.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#FFF2DC"), syn["color"], 8, 2, 0, 6, 2))
 				var sl := Label.new()
-				sl.text = "✨%s" % syn["name"]
+				sl.text = "✨%s" % I18n.tx(syn["name"])
 				sl.add_theme_font_size_override("font_size", 11)
 				sl.add_theme_color_override("font_color", UITheme.OUTLINE)
 				sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1085,7 +1122,7 @@ func update_hud() -> void:
 		_last_hp_i = hp_i
 		_last_mhp_i = mhp_i
 		_last_sh_i = sh_i
-		var sh_txt := " (+%d盾)" % sh_i if sh_i >= 1 else ""
+		var sh_txt := (I18n.t(" (+%d盾)", " (+%d SH)") % sh_i) if sh_i >= 1 else ""
 		_set_lbl_if_changed("hp", _hp_label, "❤️ %d / %d%s" % [hp_i, mhp_i, sh_txt])
 
 	_set_bar_if_changed(_xp_bar, GameState.xp, GameState.xp_to_next)
@@ -1112,11 +1149,11 @@ func update_hud() -> void:
 				_last_grace_t10 = wait_10
 				_last_grace_q2 = q_drafts
 				if g_mode == 2:
-					_set_lbl_if_changed("grace", _grace_label, "🌟 大招结束后开启选卡 (🎁×%d)" % q_drafts)
+					_set_lbl_if_changed("grace", _grace_label, I18n.t("🌟 大招结束后开启选卡 (🎁×%d)", "🌟 Draft opens after Ult (🎁×%d)") % q_drafts)
 				elif g_mode == 1:
-					_set_lbl_if_changed("grace", _grace_label, "✨ 进化/宝箱 %.1fs 后开启 (🎁×%d)" % [wait_s, q_drafts])
+					_set_lbl_if_changed("grace", _grace_label, I18n.t("✨ 进化/宝箱 %.1fs 后开启 (🎁×%d)", "✨ Evo/Chest in %.1fs (🎁×%d)") % [wait_s, q_drafts])
 				else:
-					_set_lbl_if_changed("grace", _grace_label, "⭐ 升级选卡 %.1fs 后开启 (🎁×%d)" % [wait_s, q_drafts])
+					_set_lbl_if_changed("grace", _grace_label, I18n.t("⭐ 升级选卡 %.1fs 后开启 (🎁×%d)", "⭐ Level-Up Draft in %.1fs (🎁×%d)") % [wait_s, q_drafts])
 			_set_bar_if_changed(_grace_bar, _grace_bar.max_value if g_mode == 2 else clampf(wait_s, 0.0, _grace_bar.max_value))
 		_last_grace_q = q_drafts
 
@@ -1194,7 +1231,7 @@ func update_hud() -> void:
 	var mid_alive := _arena._mid_boss_ref != null and is_instance_valid(_arena._mid_boss_ref) and not _arena._mid_boss_ref.dead
 	var esc_state := 4 if _arena._extraction_active else (3 if _arena._boss_spawned else (2 if _arena._pre_final_boss_pending else (1 if mid_alive else 0)))
 	var loop_towers := (GameState.towers_smashed % GameState.TARGET_TOWERS) if GameState.game_mode == "endless" else GameState.towers_smashed
-	var bname := (_arena._boss_ref.boss_title if (_arena._boss_ref != null and is_instance_valid(_arena._boss_ref)) else "终极噪音 Boss") if esc_state == 3 else ""
+	var bname := (_arena._boss_ref.boss_title if (_arena._boss_ref != null and is_instance_valid(_arena._boss_ref)) else I18n.t("终极噪音 Boss", "Final Noise Boss")) if esc_state == 3 else ""
 	if esc_state != _last_esc_state or loop_towers != _last_esc_towers or _arena._current_spatial_biome != _last_esc_biome or GameState.endless_loops != _last_esc_loops or GameState.game_mode != _last_esc_mode or bname != _last_esc_bname:
 		_last_esc_state = esc_state
 		_last_esc_towers = loop_towers
@@ -1204,21 +1241,21 @@ func update_hud() -> void:
 		_last_esc_bname = bname
 		var mode_tag := ""
 		if GameState.game_mode == "hard":
-			mode_tag = "🔥狂飙 · "
+			mode_tag = I18n.t("🔥狂飙 · ", "🔥Hard · ")
 		elif GameState.game_mode == "endless":
-			mode_tag = "♾️第%d轮 · " % (GameState.endless_loops + 1)
+			mode_tag = I18n.t("♾️第%d轮 · ", "♾️Loop %d · ") % (GameState.endless_loops + 1)
 		match esc_state:
 			4:
-				_set_lbl_if_changed("esc", _escape_label, "%s🌻 城市已静音！冲入阳光大草地传送门!!" % mode_tag)
+				_set_lbl_if_changed("esc", _escape_label, I18n.t("%s🌻 城市已静音！冲入阳光大草地传送门!!", "%s🌻 City Silenced! Dash into the Meadow Portal!!") % mode_tag)
 			3:
-				_set_lbl_if_changed("esc", _escape_label, "%s🌻 城市出口！击败 %s！" % [mode_tag, bname])
+				_set_lbl_if_changed("esc", _escape_label, I18n.t("%s🌻 城市出口！击败 %s！", "%s🌻 City Exit! Defeat %s!") % [mode_tag, bname])
 			2:
-				_set_lbl_if_changed("esc", _escape_label, "%s🚚 决战整备中！逛完第3幕补给车迎战终极 Boss！" % mode_tag)
+				_set_lbl_if_changed("esc", _escape_label, I18n.t("%s🚚 决战整备中！逛完第3幕补给车迎战终极 Boss！", "%s🚚 Final Prep! Visit Act 3 Supply Van before Boss!") % mode_tag)
 			1:
-				_set_lbl_if_changed("esc", _escape_label, "%s🚜 第2幕守门战！击败中段 Boss 解锁补给车！" % mode_tag)
+				_set_lbl_if_changed("esc", _escape_label, I18n.t("%s🚜 第2幕守门战！击败中段 Boss 解锁补给车！", "%s🚜 Act 2 Gatekeeper! Defeat Mid-Boss for Supply Van!") % mode_tag)
 			_:
 				var act_num := clampi((loop_towers / BalanceConfig.TOWERS_PER_ACT) + 1, 1, 3)
-				_set_lbl_if_changed("esc", _escape_label, "%s第%d幕 · %s (基站 %d/%d)" % [mode_tag, act_num, BalanceConfig.get_biome_name(_arena._current_spatial_biome), loop_towers, GameState.TARGET_TOWERS])
+				_set_lbl_if_changed("esc", _escape_label, I18n.t("%s第%d幕 · %s (基站 %d/%d)", "%sAct %d · %s (Towers %d/%d)") % [mode_tag, act_num, BalanceConfig.get_biome_name(_arena._current_spatial_biome), loop_towers, GameState.TARGET_TOWERS])
 
 	var fever_on := _arena.is_fever_active()
 	var combo_state := 2 if fever_on else (1 if _arena.combo_count >= 3 else 0)
@@ -1228,11 +1265,11 @@ func update_hud() -> void:
 		if combo_state == 2:
 			if not _combo_panel.visible:
 				_combo_panel.visible = true
-			_set_lbl_if_changed("combo", _combo_label, "🔥 FEVER! %d 连击!" % maxi(_arena.combo_count, 1))
+			_set_lbl_if_changed("combo", _combo_label, I18n.t("🔥 FEVER! %d 连击!", "🔥 FEVER! %d COMBO!") % maxi(_arena.combo_count, 1))
 		elif combo_state == 1:
 			if not _combo_panel.visible:
 				_combo_panel.visible = true
-			_set_lbl_if_changed("combo", _combo_label, "🔥 %d 连击!" % _arena.combo_count)
+			_set_lbl_if_changed("combo", _combo_label, I18n.t("🔥 %d 连击!", "🔥 %d COMBO!") % _arena.combo_count)
 		elif _combo_panel.visible:
 			_combo_panel.visible = false
 
@@ -1247,15 +1284,15 @@ func update_hud() -> void:
 		match db_zone:
 			2:
 				_db_bar.add_theme_stylebox_override("fill", _db_fill_red)
-				_db_state_label.text = "🔴警报(暴击/怒气↑)"
+				_db_state_label.text = I18n.t("🔴警报(暴击/怒气↑)", "🔴Alert(Crit/Rage↑)")
 				_db_state_label.add_theme_color_override("font_color", Color("#D93848"))
 			0:
 				_db_bar.add_theme_stylebox_override("fill", _db_fill_green)
-				_db_state_label.text = "🍃静音破防(破盾!)"
+				_db_state_label.text = I18n.t("🍃静音破防(破盾!)", "🍃Quiet(Break!)")
 				_db_state_label.add_theme_color_override("font_color", Color("#3EA065"))
 			_:
 				_db_bar.add_theme_stylebox_override("fill", _db_fill_yellow)
-				_db_state_label.text = "街区喧闹"
+				_db_state_label.text = I18n.t("街区喧闹", "Bustling")
 				_db_state_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 
 	var active_boss: NoiseEnemy = null
@@ -1292,7 +1329,7 @@ func update_hud() -> void:
 		_last_sk_ready = sk_ready_i
 		_last_sk_cd10 = sk_cd10
 		_last_sk_key_seen = sk_key
-		_set_btn_if_changed("sk", _skill_btn, "%s [%s] %s %s" % [adata["skill_icon"], sk_key, adata["skill_name"], "就绪!" if sk_ready else ("(%.1fs)" % player.skill_cooldown)])
+		_set_btn_if_changed("sk", _skill_btn, "%s [%s] %s %s" % [adata["skill_icon"], sk_key, I18n.tx(adata["skill_name"]), I18n.t("就绪!", "READY!") if sk_ready else ("(%.1fs)" % player.skill_cooldown)])
 
 	var ult_active := player.is_raging_visual()
 	var ult_cd := player.ult_hard_cooldown > 0.0
@@ -1312,11 +1349,11 @@ func update_hud() -> void:
 		_last_ult_rage = ult_rage_i
 		_last_ult_key_seen = ult_key
 		if ult_active:
-			_set_btn_if_changed("ult", _ult_btn, "%s 暴走释放中!!" % adata["ult_icon"])
+			_set_btn_if_changed("ult", _ult_btn, I18n.t("%s 暴走释放中!!", "%s RAMPAGING!!") % adata["ult_icon"])
 		elif ult_cd:
-			_set_btn_if_changed("ult", _ult_btn, "⏳ 大招冷却 (%.1fs)" % player.ult_hard_cooldown)
+			_set_btn_if_changed("ult", _ult_btn, I18n.t("⏳ 大招冷却 (%.1fs)", "⏳ Ult CD (%.1fs)") % player.ult_hard_cooldown)
 		else:
-			_set_btn_if_changed("ult", _ult_btn, "%s [%s] %s %s" % [adata["ult_icon"], ult_key, adata["ult_name"], "✨可释放!!" if ult_ready else ("(%d%%)" % ult_rage_i)])
+			_set_btn_if_changed("ult", _ult_btn, "%s [%s] %s %s" % [adata["ult_icon"], ult_key, I18n.tx(adata["ult_name"]), I18n.t("✨可释放!!", "✨READY!!") if ult_ready else ("(%d%%)" % ult_rage_i)])
 	if ult_ready_i != _last_ult_ready_btn:
 		_last_ult_ready_btn = ult_ready_i
 		_ult_btn.disabled = not ult_ready
@@ -1342,9 +1379,9 @@ func update_hud() -> void:
 				_last_inter_key_seen = ik
 				var key_hint := ("[%s]" % ik) if (GameState.last_input_device == "gamepad" or ik == "Y") else ("[%s/Y]" % ik)
 				if iprop.prop_type == "supply_van":
-					_set_lbl_if_changed("interact", _interact_label, "🚚 按 %s 打开街头补给车 (🪙%d)" % [key_hint, GameState.quiet_coins])
+					_set_lbl_if_changed("interact", _interact_label, I18n.t("🚚 按 %s 打开街头补给车 (🪙%d)", "🚚 Press %s for Supply Van (🪙%d)") % [key_hint, GameState.quiet_coins])
 				else:
-					_set_lbl_if_changed("interact", _interact_label, "🔮 按 %s 祈愿黑市神龛" % key_hint)
+					_set_lbl_if_changed("interact", _interact_label, I18n.t("🔮 按 %s 祈愿黑市神龛", "🔮 Press %s to Pray at Shrine") % key_hint)
 			if not _interact_panel.visible:
 				_interact_panel.visible = true
 		elif _interact_panel.visible:
@@ -1386,11 +1423,11 @@ func update_hud() -> void:
 			_last_mom_zone = m_zone
 			_last_mom_pct = m_pct
 			if m_zone == 0:
-				_set_lbl_if_changed("mom", _momentum_label, "⚠️ 站桩衰减! 快跑! (%d%%)" % m_pct)
+				_set_lbl_if_changed("mom", _momentum_label, I18n.t("⚠️ 站桩衰减! 快跑! (%d%%)", "⚠️ Stalling! Keep Moving! (%d%%)") % m_pct)
 			elif m_zone == 2:
-				_set_lbl_if_changed("mom", _momentum_label, "⚡ 暴走动能 满速 (%d%%)" % m_pct)
+				_set_lbl_if_changed("mom", _momentum_label, I18n.t("⚡ 暴走动能 满速 (%d%%)", "⚡ Momentum MAX (%d%%)") % m_pct)
 			else:
-				_set_lbl_if_changed("mom", _momentum_label, "⚡ 暴走动能 (%d%%)" % m_pct)
+				_set_lbl_if_changed("mom", _momentum_label, I18n.t("⚡ 暴走动能 (%d%%)", "⚡ Momentum (%d%%)") % m_pct)
 		if int(_hud_cache.get("m_zone", -1)) != m_zone:
 			_hud_cache["m_zone"] = m_zone
 			if m_zone == 0:
@@ -1420,10 +1457,10 @@ func _draw_compass_indicators() -> void:
 	_compass_targets.clear()
 	var has_active_boss := false
 	if _arena._boss_ref != null and is_instance_valid(_arena._boss_ref) and not _arena._boss_ref.dead:
-		_compass_targets.append({"pos": _arena._boss_ref.position, "label": "🔥 终极Boss", "col": Color("#FF5964")})
+		_compass_targets.append({"pos": _arena._boss_ref.position, "label": I18n.t("🔥 终极Boss", "🔥 Final Boss"), "col": Color("#FF5964")})
 		has_active_boss = true
 	elif _arena._mid_boss_ref != null and is_instance_valid(_arena._mid_boss_ref) and not _arena._mid_boss_ref.dead:
-		_compass_targets.append({"pos": _arena._mid_boss_ref.position, "label": "🚜 中段Boss", "col": Color("#FFB703")})
+		_compass_targets.append({"pos": _arena._mid_boss_ref.position, "label": I18n.t("🚜 中段Boss", "🚜 Mid-Boss"), "col": Color("#FFB703")})
 		has_active_boss = true
 
 	for pr in _arena._special_props:
@@ -1432,21 +1469,21 @@ func _draw_compass_indicators() -> void:
 		match pr.prop_type:
 			"noise_tower":
 				if not has_active_boss:
-					_compass_targets.append({"pos": pr.position, "label": "📢 噪音基站", "col": Color("#FF7A6B")})
+					_compass_targets.append({"pos": pr.position, "label": I18n.t("📢 噪音基站", "📢 Noise Tower"), "col": Color("#FF7A6B")})
 			"supply_van":
 				if pr.uses_left > 0:
-					_compass_targets.append({"pos": pr.position, "label": "🚚 补给商店", "col": Color("#4FB894")})
+					_compass_targets.append({"pos": pr.position, "label": I18n.t("🚚 补给商店", "🚚 Supply Van"), "col": Color("#4FB894")})
 			"street_shrine":
 				if pr.uses_left > 0:
-					_compass_targets.append({"pos": pr.position, "label": "🔮 黑市神龛", "col": Color("#B983FF")})
+					_compass_targets.append({"pos": pr.position, "label": I18n.t("🔮 黑市神龛", "🔮 Street Shrine"), "col": Color("#B983FF")})
 			"extraction_gate":
-				_compass_targets.append({"pos": pr.position, "label": "🌻 阳光草地", "col": Color("#64C987")})
+				_compass_targets.append({"pos": pr.position, "label": I18n.t("🌻 阳光草地", "🌻 Sunny Meadow"), "col": Color("#64C987")})
 	if _arena.swarm_director != null and not _arena.swarm_director.active_event_marker.is_empty():
 		var mk: Dictionary = _arena.swarm_director.active_event_marker
 		_compass_targets.append({"pos": mk["pos"], "label": String(mk["label"]), "col": mk["col"]})
 	for pk in _arena._pickups:
 		if is_instance_valid(pk) and pk.kind == "chest":
-			_compass_targets.append({"pos": pk.position, "label": "✨ 觉醒宝箱", "col": Color("#FFB703")})
+			_compass_targets.append({"pos": pk.position, "label": I18n.t("✨ 觉醒宝箱", "✨ Rampage Chest"), "col": Color("#FFB703")})
 
 	for tg in _compass_targets:
 		var world_rel: Vector2 = tg["pos"] - cam_center

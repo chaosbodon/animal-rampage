@@ -360,15 +360,15 @@ func _rebuild_ui() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	match _draft_mode:
 		"evo":
-			title.text = "🌟 %s 专属形态进化！选择一项永久机制质变！" % GameState.get_animal_data()["name"]
+			title.text = I18n.t("🌟 %s 专属形态进化！选择一项永久机制质变！", "🌟 %s Hero Evolution! Pick a Permanent Upgrade!") % I18n.tx(GameState.get_animal_data()["name"])
 			title.add_theme_color_override("font_color", Color("#C46A00"))
 		"shrine":
-			title.text = "🔮 黑市神龛血契！选择 1 项「变律遗物」（或安全离开）"
+			title.text = I18n.t("🔮 黑市神龛血契！选择 1 项「变律遗物」（或安全离开）", "🔮 Shrine Blood Pact! Choose 1 Curse Relic (or Leave Safely)")
 			title.add_theme_color_override("font_color", Color("#6B3FA0"))
 		"chest":
-			title.text = "✨ 暴走觉醒宝箱！挑选强力小伙伴或高品质成长卡！"
+			title.text = I18n.t("✨ 暴走觉醒宝箱！挑选强力小伙伴或高品质成长卡！", "✨ Rampage Chest! Pick a Buddy or High-Tier Card!")
 		_:
-			title.text = "⭐ 暴走升级 Lv.%d！选一张成长卡！" % GameState.level
+			title.text = I18n.t("⭐ 暴走升级 Lv.%d！选一张成长卡！", "⭐ Level Up Lv.%d! Pick an Upgrade!") % GameState.level
 	_content.add_child(title)
 
 	# --- LIVE BUILD OVERVIEW STRIP (4 Archetypes + Active / 1-Away Duo Fusions!) ---
@@ -378,11 +378,20 @@ func _rebuild_ui() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 12)
 	if _draft_mode == "evo":
-		sub.text = "点击或 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 确认 · 专属形态进化池（绝不稀释普通 BD 池！）"
+		sub.text = I18n.t(
+			"点击或 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 确认 · 专属形态进化池（绝不稀释普通 BD 池！）",
+			"Click or [1/2/3] · Arrows/Stick + [Enter/A] · Dedicated Hero Evolution Pool!"
+		)
 	elif _draft_mode == "shrine":
-		sub.text = "点击或 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 确认 · [ESC/B] 婉拒所有遗物并安全离开"
+		sub.text = I18n.t(
+			"点击或 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 确认 · [ESC/B] 婉拒所有遗物并安全离开",
+			"Click or [1/2/3] · Arrows/Stick + [Enter/A] · [ESC/B] Decline All & Leave Safely"
+		)
 	else:
-		sub.text = "点击或 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 确认 · [X] 禁用 · [R/Y] 换一批 · [%s/Start] 暂停" % GameState.get_action_key_label("pause_game")
+		sub.text = I18n.t(
+			"点击或 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 确认 · [X] 禁用 · [R/Y] 换一批 · [%s/Start] 暂停",
+			"Click or [1/2/3] · [Enter/A] Pick · [X] Banish · [R/Y] Reroll · [%s/Start] Pause"
+		) % GameState.get_action_key_label("pause_game")
 	sub.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	_content.add_child(sub)
 
@@ -405,7 +414,7 @@ func _rebuild_ui() -> void:
 		_content.add_child(bot_row)
 		var decl_btn := Button.new()
 		decl_btn.custom_minimum_size = Vector2(300, 42)
-		decl_btn.text = "🚶 婉拒所有遗物，安全离开 [ESC/B]"
+		decl_btn.text = I18n.t("🚶 婉拒所有遗物，安全离开 [ESC/B]", "🚶 Decline All & Leave Safely [ESC/B]")
 		UITheme.style_button(decl_btn, Color("#ECE5DC"), UITheme.TEXT_MAIN, 14)
 		decl_btn.pressed.connect(_on_decline_pressed)
 		bot_row.add_child(decl_btn)
@@ -418,7 +427,7 @@ func _rebuild_ui() -> void:
 
 		var reroll_btn := Button.new()
 		reroll_btn.custom_minimum_size = Vector2(270, 40)
-		reroll_btn.text = "🎲 [R / Y] 换一批成长卡 (剩余 %d 次)" % GameState.draft_rerolls
+		reroll_btn.text = I18n.t("🎲 [R / Y] 换一批成长卡 (剩余 %d 次)", "🎲 [R / Y] Reroll Cards (%d left)") % GameState.draft_rerolls
 		reroll_btn.disabled = (GameState.draft_rerolls <= 0)
 		UITheme.style_button(reroll_btn, UITheme.CARD_WARM, UITheme.TEXT_MAIN, 14, not reroll_btn.disabled)
 		reroll_btn.pressed.connect(_on_reroll_pressed)
@@ -429,7 +438,7 @@ func _rebuild_ui() -> void:
 		ban_pill.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#FFF2F2") if GameState.draft_banishes > 0 else Color("#EFEAE4"), Color("#E87A7A") if GameState.draft_banishes > 0 else UITheme.OUTLINE_SOFT, 14, 2, 0, 14, 8))
 		bot_row.add_child(ban_pill)
 		var ban_lbl := Label.new()
-		ban_lbl.text = "🚫 本局剩余禁用：%d 次（已禁用 %d 张）" % [GameState.draft_banishes, GameState.banished_ids.size()]
+		ban_lbl.text = I18n.t("🚫 本局剩余禁用：%d 次（已禁用 %d 张）", "🚫 Banishes Left: %d (Banished: %d)") % [GameState.draft_banishes, GameState.banished_ids.size()]
 		ban_lbl.add_theme_font_size_override("font_size", 13)
 		ban_lbl.add_theme_color_override("font_color", Color("#B8323F") if GameState.draft_banishes > 0 else UITheme.TEXT_MUTED)
 		ban_pill.add_child(ban_lbl)
@@ -499,7 +508,7 @@ func _build_overview_strip() -> void:
 	sv.add_child(arch_row)
 
 	var hdr := Label.new()
-	hdr.text = "🧭 当前构筑："
+	hdr.text = I18n.t("🧭 当前构筑：", "🧭 Build:")
 	hdr.add_theme_font_size_override("font_size", 13)
 	hdr.add_theme_color_override("font_color", UITheme.OUTLINE)
 	arch_row.add_child(hdr)
@@ -515,8 +524,8 @@ func _build_overview_strip() -> void:
 		chip.add_theme_stylebox_override("panel", UITheme.make_panel_style(bg, bd, 10, 2, 0, 8, 3))
 		arch_row.add_child(chip)
 		var cl := Label.new()
-		var tag := "★4件觉醒" if is_4 else ("·2件共振" if is_2 else ("(%d/2)" % p))
-		cl.text = "%s %s %d %s" % [ad["icon"], ad["short"], p, tag]
+		var tag := I18n.t("★4件觉醒", "★4pc") if is_4 else (I18n.t("·2件共振", "·2pc") if is_2 else ("(%d/2)" % p))
+		cl.text = "%s %s %d %s" % [ad["icon"], I18n.tx(ad["short"]), p, tag]
 		cl.add_theme_font_size_override("font_size", 12)
 		cl.add_theme_color_override("font_color", UITheme.OUTLINE if p > 0 else UITheme.TEXT_MUTED)
 		chip.add_child(cl)
@@ -528,7 +537,7 @@ func _build_overview_strip() -> void:
 	for f in DataCatalog.DUO_FUSIONS:
 		var fid := String(f["id"])
 		if fid in active_fusions:
-			active_names.append("%s%s" % [f["icon"], f["name"]])
+			active_names.append("%s%s" % [f["icon"], I18n.tx(f["name"])])
 		else:
 			var req: Array = f["req"]
 			var p0 := int(pts.get(String(req[0]), 0))
@@ -536,18 +545,18 @@ func _build_overview_strip() -> void:
 			if (p0 >= 2 and p1 == 1) or (p1 >= 2 and p0 == 1):
 				var need_id := String(req[1]) if p0 >= 2 else String(req[0])
 				var need_ad: Dictionary = DataCatalog.BD_ARCHETYPES[need_id]
-				near_names.append("%s%s(差1%s)" % [f["icon"], f["name"], need_ad["short"]])
+				near_names.append(I18n.t("%s%s(差1%s)", "%s%s(need 1 %s)") % [f["icon"], I18n.tx(f["name"]), I18n.tx(need_ad["short"])])
 
 	var fline := Label.new()
 	fline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fline.add_theme_font_size_override("font_size", 12)
 	var parts: Array[String] = []
 	if active_names.size() > 0:
-		parts.append("💫 已激活融合：" + " · ".join(active_names))
+		parts.append(I18n.t("💫 已激活融合：", "💫 Active Fusions: ") + " · ".join(active_names))
 	if near_names.size() > 0:
-		parts.append("🔥 即将解锁：" + " / ".join(near_names.slice(0, 2)))
+		parts.append(I18n.t("🔥 即将解锁：", "🔥 1 Away: ") + " / ".join(near_names.slice(0, 2)))
 	if parts.is_empty():
-		parts.append("💡 任意双流派各 ≥2 点即可解锁 6 大跨流派 3D 双核融合技！")
+		parts.append(I18n.t("💡 任意双流派各 ≥2 点即可解锁 6 大跨流派 3D 双核融合技！", "💡 Reach ≥2 pts in any 2 styles to unlock 6 Duo-Archetype Fusions!"))
 	fline.text = "   |   ".join(parts)
 	fline.add_theme_color_override("font_color", Color("#C46A00") if (active_names.size() > 0 or near_names.size() > 0) else UITheme.TEXT_MUTED)
 	sv.add_child(fline)
@@ -642,7 +651,7 @@ func _make_choice_card(ch: Dictionary, idx: int) -> PanelContainer:
 	var pick_btn := Button.new()
 	pick_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pick_btn.custom_minimum_size = Vector2(0, 42)
-	pick_btn.text = "[%d] 就选这个！" % (idx + 1)
+	pick_btn.text = I18n.t("[%d] 就选这个！", "[%d] Pick This!") % (idx + 1)
 	UITheme.style_button(pick_btn, ch["color"], UITheme.TEXT_MAIN, 14)
 	pick_btn.focus_entered.connect(func(): _focused_card_idx = idx)
 	pick_btn.pressed.connect(func(): _on_pick_choice(ch))
@@ -652,8 +661,8 @@ func _make_choice_card(ch: Dictionary, idx: int) -> PanelContainer:
 	if bool(ch.get("can_banish", false)) and GameState.draft_banishes > 0:
 		var ban_btn := Button.new()
 		ban_btn.custom_minimum_size = Vector2(72, 42)
-		ban_btn.text = "🚫禁[X]"
-		ban_btn.tooltip_text = "本局永久禁用此卡并刷新（消耗 1 次禁用，快捷键 [X]）"
+		ban_btn.text = I18n.t("🚫禁[X]", "🚫Ban[X]")
+		ban_btn.tooltip_text = I18n.t("本局永久禁用此卡并刷新（消耗 1 次禁用，快捷键 [X]）", "Banish this card for the rest of the run & reroll ([X])")
 		UITheme.style_button(ban_btn, Color("#FFE8E8"), Color("#B8323F"), 12)
 		ban_btn.focus_entered.connect(func(): _focused_card_idx = idx)
 		ban_btn.pressed.connect(func(): _on_banish_pressed(ch))
@@ -669,13 +678,13 @@ func _rebuild_swap_picker_ui() -> void:
 	var title := Label.new()
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
-	title.text = "🔄 满编换阵：选择要替换的现有小伙伴 → 迎入 %s %s" % [_pending_swap_choice.get("icon", "🐾"), _pending_swap_choice.get("title", "")]
+	title.text = I18n.t("🔄 满编换阵：选择要替换的现有小伙伴 → 迎入 %s %s", "🔄 Squad Full: Choose a Buddy to Replace with %s %s") % [_pending_swap_choice.get("icon", "🐾"), _pending_swap_choice.get("title", "")]
 	_content.add_child(title)
 
 	var sub := Label.new()
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 13)
-	sub.text = "新小伙伴将继承旧小伙伴的等级 -1（最低 Lv.1）！按 [1/2/3] 确认替换，或按 [ESC/R] 返回重选"
+	sub.text = I18n.t("新小伙伴将继承旧小伙伴的等级 -1（最低 Lv.1）！按 [1/2/3] 确认替换，或按 [ESC/R] 返回重选", "New buddy inherits old level -1 (min Lv.1)! Press [1/2/3] to swap, or [ESC/R] to go back")
 	sub.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	_content.add_child(sub)
 
@@ -694,7 +703,7 @@ func _rebuild_swap_picker_ui() -> void:
 		var arch_tag := ""
 		if DataCatalog.BD_ARCHETYPES.has(b_arch):
 			var bad: Dictionary = DataCatalog.BD_ARCHETYPES[b_arch]
-			arch_tag = "%s%s" % [bad["icon"], bad["short"]]
+			arch_tag = "%s%s" % [bad["icon"], I18n.tx(bad["short"])]
 
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -714,7 +723,7 @@ func _rebuild_swap_picker_ui() -> void:
 		card.add_child(cv)
 
 		var bdg := Label.new()
-		bdg.text = "当前 Lv.%d · %s" % [old_lv, arch_tag]
+		bdg.text = I18n.t("当前 Lv.%d · %s", "Current Lv.%d · %s") % [old_lv, arch_tag]
 		bdg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bdg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bdg.add_theme_font_size_override("font_size", 12)
@@ -729,14 +738,14 @@ func _rebuild_swap_picker_ui() -> void:
 		cv.add_child(ic)
 
 		var nm := Label.new()
-		nm.text = String(bd["name"])
+		nm.text = I18n.tx(String(bd["name"]))
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		nm.add_theme_font_size_override("font_size", 18)
 		cv.add_child(nm)
 
 		var info := Label.new()
-		info.text = "替换后：%s %s 将以 Lv.%d 入队" % [_pending_swap_choice.get("icon", "🐾"), _pending_swap_choice.get("title", ""), inh_lv]
+		info.text = I18n.t("替换后：%s %s 将以 Lv.%d 入队", "After swap: %s %s joins at Lv.%d") % [_pending_swap_choice.get("icon", "🐾"), _pending_swap_choice.get("title", ""), inh_lv]
 		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -751,7 +760,7 @@ func _rebuild_swap_picker_ui() -> void:
 
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(0, 42)
-		btn.text = "[%d] 替换它!" % (idx + 1)
+		btn.text = I18n.t("[%d] 替换它!", "[%d] Swap!") % (idx + 1)
 		UITheme.style_button(btn, bd["accent"], UITheme.TEXT_MAIN, 14)
 		btn.pressed.connect(func(): _confirm_swap(old_bid))
 		cv.add_child(btn)
@@ -762,7 +771,7 @@ func _rebuild_swap_picker_ui() -> void:
 	_content.add_child(bot)
 	var back_btn := Button.new()
 	back_btn.custom_minimum_size = Vector2(260, 40)
-	back_btn.text = "↩️ 返回重选抽卡 [ESC/R/B]"
+	back_btn.text = I18n.t("↩️ 返回重选抽卡 [ESC/R/B]", "↩️ Back to Draft [ESC/R/B]")
 	UITheme.style_button(back_btn, Color("#ECE5DC"), UITheme.TEXT_MAIN, 14)
 	back_btn.pressed.connect(_cancel_swap)
 	bot.add_child(back_btn)

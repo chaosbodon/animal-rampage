@@ -293,7 +293,7 @@ func on_prop_broken(arena: Node) -> void:
 		shiba_anger_decay = 8.0
 		if arena.has_method("spawn_quip") and _quip_cd <= 0.0:
 			_quip_cd = 3.5
-			arena.spawn_quip(position + Vector2(0, -52), "气鼓鼓×%d！" % shiba_anger_stacks)
+			arena.spawn_quip(position + Vector2(0, -52), I18n.t("气鼓鼓×%d！", "Puffed ×%d!") % shiba_anger_stacks)
 
 
 func on_bubble_collected(arena: Node) -> void:
@@ -304,7 +304,7 @@ func on_bubble_collected(arena: Node) -> void:
 			hamster_cheek_puff = new_puff
 			_squash = Vector2(1.36, 0.74)
 			if arena.has_method("spawn_quip"):
-				arena.spawn_quip(position + Vector2(0, -52), "腮帮充能 Lv.%d！" % hamster_cheek_puff)
+				arena.spawn_quip(position + Vector2(0, -52), I18n.t("腮帮充能 Lv.%d！", "Cheeks Lv.%d!") % hamster_cheek_puff)
 
 
 func _flush_pending_shiba_slam(arena: Node) -> void:
@@ -341,7 +341,7 @@ func trigger_active_skill(arena: Node) -> void:
 	# Curse Relic: Blood Dash costs 6 non-lethal HP in exchange for -30% skill CD & +18% damage!
 	if GameState.get_upgrade_rank("curse_blood_dash") > 0 and hp > 7.0:
 		hp = maxf(1.0, hp - 6.0)
-		arena.spawn_damage_taken_text(position + Vector2(0, -42), "-6 燃血")
+		arena.spawn_damage_taken_text(position + Vector2(0, -42), I18n.t("-6 燃血", "-6 Blood"))
 	if arena.has_method("trigger_full_parade_charge"):
 		arena.trigger_full_parade_charge(position, dir)
 	if arena.has_method("on_player_active_skill_used"):
@@ -364,7 +364,7 @@ func trigger_active_skill(arena: Node) -> void:
 			arena.vfx.spawn_ring(position, 18.0, 108.0, Color("#FFD166"), 6.5, 0.30)
 			if arena.has_method("add_cam_kick"):
 				arena.add_cam_kick(-dir * 10.0)
-			arena.spawn_quip(position + Vector2(0, -54), "烈焰轮滑撞！" if GameState.has_evolution("evo_shiba_flame_roll") else "铁头翻滚撞！")
+			arena.spawn_quip(position + Vector2(0, -54), I18n.t("烈焰轮滑撞！", "Blaze Roll!") if GameState.has_evolution("evo_shiba_flame_roll") else I18n.t("铁头翻滚撞！", "Iron-Head Roll!"))
 			if GameState.has_evolution("evo_shiba_flame_roll"):
 				var bdmg := 54.0 * float(stats["damage"])
 				var brad := 142.0 * float(stats["area_mult"])
@@ -383,7 +383,7 @@ func trigger_active_skill(arena: Node) -> void:
 			arena.vfx.spawn_ring(position, 16.0, 90.0, Color("#FF8FAB"), 5.5, 0.30)
 			if arena.has_method("add_cam_kick"):
 				arena.add_cam_kick(dir * 8.0)
-			arena.spawn_quip(position + Vector2(0, -54), "诱饵炸弹箱喵~" if GameState.has_evolution("evo_cat_box_bomb") else "纸箱奇袭喵~")
+			arena.spawn_quip(position + Vector2(0, -54), I18n.t("诱饵炸弹箱喵~", "Bomb Box Ambush~") if GameState.has_evolution("evo_cat_box_bomb") else I18n.t("纸箱奇袭喵~", "Box Ambush~"))
 			if GameState.has_evolution("evo_cat_box_bomb"):
 				arena.build_engine.spawn_custom_bomb(position, 1.05, 86.0 * float(stats["damage"]), 175.0 * float(stats["area_mult"]), "blast_detonate", Color("#FF8FAB"), true, "mark", "hero")
 		"hamster":
@@ -399,7 +399,7 @@ func trigger_active_skill(arena: Node) -> void:
 			arena.vfx.spawn_ring(position, 18.0, 108.0, Color("#7CC6FE"), 6.5, 0.30)
 			if arena.has_method("add_cam_kick"):
 				arena.add_cam_kick(-dir * 9.0)
-			arena.spawn_quip(position + Vector2(0, -54), "彩虹仓鼠球冲撞！")
+			arena.spawn_quip(position + Vector2(0, -54), I18n.t("彩虹仓鼠球冲撞！", "Rainbow Ball!"))
 		"capybara":
 			# Cannonball hop + splash into the Yuzu Hot Spring!
 			_squash = Vector2(0.76, 1.34)
@@ -411,7 +411,7 @@ func trigger_active_skill(arena: Node) -> void:
 			arena.vfx.spawn_vfx_sprite("zen_wave", position, 220.0, 0.54, 0.0, 1.6, Color.WHITE)
 			arena.vfx.spawn_vfx_sprite("mandala", position, 195.0, 0.56, 0.0, -1.2, Color("#FFFDF8"), 0.45, 1.18, true)
 			arena.vfx.spawn_hearts(position, 6)
-			arena.spawn_quip(position + Vector2(0, -54), "噗通！橘子温泉~")
+			arena.spawn_quip(position + Vector2(0, -54), I18n.t("噗通！橘子温泉~", "Splash! Yuzu Spa~"))
 
 
 func trigger_ultimate(arena: Node) -> void:
@@ -437,7 +437,7 @@ func trigger_ultimate(arena: Node) -> void:
 	arena.vfx.spawn_starburst(position, 118.0, Color("#FFD166"), 16, 0.44)
 	arena.vfx.spawn_ring(position, 24.0, 235.0, Color("#FF8FAB"), 9.5, 0.46, true)
 	arena.vfx.spawn_hit_sparks(position, Vector2.RIGHT, Color("#FFD166"), 10, true)
-	arena.spawn_quip(position + Vector2(0, -60), "暴走！%s！" % adata["ult_name"])
+	arena.spawn_quip(position + Vector2(0, -60), I18n.t("暴走！%s！", "RAMPAGE! %s!") % I18n.tx(adata["ult_name"]))
 	arena.add_shake(13.0)
 	if arena.has_method("add_hitstop"):
 		arena.add_hitstop(0.055)
@@ -1008,14 +1008,14 @@ func get_hud_buffs() -> Dictionary:
 		active.append({
 			"id": "shiba_anger",
 			"icon": "💢",
-			"text": "💢 气鼓鼓 ×%d (%.1fs)" % [shiba_anger_stacks, shiba_anger_decay],
+			"text": I18n.t("💢 气鼓鼓 ×%d (%.1fs)", "💢 Puffed ×%d (%.1fs)") % [shiba_anger_stacks, shiba_anger_decay],
 			"stacks": shiba_anger_stacks,
 			"timer": shiba_anger_decay,
 			"color": Color("#FF7A6B"),
 		})
 	elif aid == "hamster":
 		var rem := hamster_bubble_count % 20
-		var h_txt := "🌻 颊囊 Lv.%d (MAX)" % hamster_cheek_puff if hamster_cheek_puff >= 4 else ("🌻 颊囊 Lv.%d (%d/20)" % [hamster_cheek_puff, rem])
+		var h_txt := (I18n.t("🌻 颊囊 Lv.%d (MAX)", "🌻 Cheeks Lv.%d (MAX)") % hamster_cheek_puff) if hamster_cheek_puff >= 4 else (I18n.t("🌻 颊囊 Lv.%d (%d/20)", "🌻 Cheeks Lv.%d (%d/20)") % [hamster_cheek_puff, rem])
 		active.append({
 			"id": "hamster_puff",
 			"icon": "🌻",
@@ -1029,7 +1029,7 @@ func get_hud_buffs() -> Dictionary:
 		active.append({
 			"id": "capy_ping",
 			"icon": "🍊",
-			"text": "🍊 橘子反击 就绪!" if ready else ("🍊 橘子反击 %.1fs" % capy_passive_cd),
+			"text": I18n.t("🍊 橘子反击 就绪!", "🍊 Yuzu Ding Ready!") if ready else (I18n.t("🍊 橘子反击 %.1fs", "🍊 Yuzu Ding %.1fs") % capy_passive_cd),
 			"stacks": 1 if ready else 0,
 			"timer": capy_passive_cd,
 			"color": Color("#FFA822") if ready else Color("#B8A494"),
@@ -1038,17 +1038,17 @@ func get_hud_buffs() -> Dictionary:
 		active.append({
 			"id": "cat_shadow",
 			"icon": "⚡",
-			"text": "⚡ 疾影爆发 %.1fs" % cat_shadow_buff_timer,
+			"text": I18n.t("⚡ 疾影爆发 %.1fs", "⚡ Shadow Burst %.1fs") % cat_shadow_buff_timer,
 			"stacks": 1,
 			"timer": cat_shadow_buff_timer,
 			"color": Color("#C5A3FF"),
 		})
 	if onsen_active_timer > 0.0:
-		var sh_s := (" · %d盾" % int(round(shield))) if shield >= 1.0 else ""
+		var sh_s := (I18n.t(" · %d盾", " · %d SH") % int(round(shield))) if shield >= 1.0 else ""
 		active.append({
 			"id": "onsen",
 			"icon": "♨️",
-			"text": "♨️ 温泉 %.1fs%s" % [onsen_active_timer, sh_s],
+			"text": I18n.t("♨️ 温泉 %.1fs%s", "♨️ Hot Spring %.1fs%s") % [onsen_active_timer, sh_s],
 			"stacks": int(round(shield)),
 			"timer": onsen_active_timer,
 			"color": Color("#64C987"),
@@ -1057,7 +1057,7 @@ func get_hud_buffs() -> Dictionary:
 		active.append({
 			"id": "shield",
 			"icon": "🛡️",
-			"text": "🛡️ 护盾 %d" % int(round(shield)),
+			"text": I18n.t("🛡️ 护盾 %d", "🛡️ Shield %d") % int(round(shield)),
 			"stacks": int(round(shield)),
 			"timer": 0.0,
 			"color": Color("#7CC6FE"),
@@ -1066,7 +1066,7 @@ func get_hud_buffs() -> Dictionary:
 		active.append({
 			"id": "boba",
 			"icon": "🧋",
-			"text": "🧋 奶茶超频 %.1fs" % boba_buff_timer,
+			"text": I18n.t("🧋 奶茶超频 %.1fs", "🧋 Boba Boost %.1fs") % boba_buff_timer,
 			"stacks": 1,
 			"timer": boba_buff_timer,
 			"color": Color("#FF8FAB"),
@@ -1075,7 +1075,7 @@ func get_hud_buffs() -> Dictionary:
 		active.append({
 			"id": "hydrant",
 			"icon": "💦",
-			"text": "💦 水柱加速 %.1fs" % hydrant_buff_timer,
+			"text": I18n.t("💦 水柱加速 %.1fs", "💦 Hydro Speed %.1fs") % hydrant_buff_timer,
 			"stacks": 1,
 			"timer": hydrant_buff_timer,
 			"color": Color("#7CC6FE"),
@@ -1084,7 +1084,7 @@ func get_hud_buffs() -> Dictionary:
 		active.append({
 			"id": "cherry",
 			"icon": "🌸",
-			"text": "🌸 樱花顺风 %.1fs" % cherry_tailwind_timer,
+			"text": I18n.t("🌸 樱花顺风 %.1fs", "🌸 Sakura Wind %.1fs") % cherry_tailwind_timer,
 			"stacks": 1,
 			"timer": cherry_tailwind_timer,
 			"color": Color("#FFB5C8"),

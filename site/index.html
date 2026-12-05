@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>毛绒大暴走：逃离喧嚣 | Animal Rampage — 官方网站</title>
-  <meta name="description" content="《毛绒大暴走：逃离喧嚣》(Animal Rampage) 是一款马卡龙绘本风俯视角动作肉鸽游戏。扮演柴犬、橘猫、仓鼠或水豚，组建毛绒暴走小队，拆毁噪音基站，在浏览器免费畅玩！" />
-  <meta property="og:title" content="毛绒大暴走：逃离喧嚣 | Animal Rampage" />
-  <meta property="og:description" content="厌倦早高峰电驴与大喇叭？带上毛绒暴走小队冲出喧嚣城市！点击即玩 Godot 网页版。" />
+  <title>Animal Rampage: Escape the Noise — Official Game Website</title>
+  <meta name="description" content="Animal Rampage: Escape the Noise is a cozy storybook-pastel top-down action roguelite. Play as a Shiba, Tabby, Hamster, or Capybara, build a bouncing buddy squad, and play free in your browser!" />
+  <meta property="og:title" content="Animal Rampage: Escape the Noise" />
+  <meta property="og:description" content="Tired of rush-hour scooters and booming speakers? Lead a fluffy squad to smash noise towers and play free right in your browser!" />
   <meta property="og:image" content="./art/app_icon.png" />
   <link rel="icon" type="image/png" href="./art/app_icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,25 +18,26 @@
   <!-- Sticky Top Navigation -->
   <header class="navbar" id="top">
     <div class="container nav-inner">
-      <a class="brand" href="#top" aria-label="毛绒大暴走 官网首页">
-        <img class="brand-icon" src="./art/app_icon.png" alt="毛绒大暴走图标" width="40" height="40" />
+      <a class="brand" href="#top" aria-label="Animal Rampage Home">
+        <img class="brand-icon" src="./art/app_icon.png" alt="Animal Rampage Icon" width="40" height="40" />
         <div class="brand-text">
-          <span class="brand-title">毛绒大暴走</span>
-          <span class="brand-sub">ANIMAL RAMPAGE</span>
+          <span class="brand-title" data-i18n="brandTitle">Animal Rampage</span>
+          <span class="brand-sub" data-i18n="brandSub">ESCAPE THE NOISE</span>
         </div>
       </a>
 
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#heroes">毛绒主角</a>
-        <a href="#features">玩法机制</a>
-        <a href="#squad">暴走小队</a>
-        <a href="#enemies">噪音图鉴</a>
-        <a href="#controls">操作指南</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#heroes" data-i18n="navHeroes">Heroes</a>
+        <a href="#features" data-i18n="navFeatures">Gameplay</a>
+        <a href="#squad" data-i18n="navSquad">Squad</a>
+        <a href="#enemies" data-i18n="navEnemies">Bestiary</a>
+        <a href="#controls" data-i18n="navControls">Controls</a>
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="langToggle" aria-label="Switch Language">🌐 中文</button>
         <a class="btn btn-ghost btn-sm" href="https://github.com/chaosbodon/animal-rampage" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="./play/">▶ 立即开玩</a>
+        <a class="btn btn-primary btn-sm play-link" href="./play/?lang=en" data-i18n="navPlay">▶ Play Now</a>
       </div>
     </div>
   </header>
@@ -51,43 +52,38 @@
       <div class="container hero-content">
         <div class="hero-card">
           <div class="hero-pills">
-            <span class="pill pill-mint">🐾 动作肉鸽 · 浏览器免费畅玩</span>
-            <span class="pill pill-pink">🌸 马卡龙绘本风</span>
-            <span class="pill pill-sky">🎮 键鼠 / 手柄支持</span>
+            <span class="pill pill-mint" data-i18n="pill1">🐾 Action Roguelite · Free in Browser</span>
+            <span class="pill pill-pink" data-i18n="pill2">🌸 Storybook Pastel Art</span>
+            <span class="pill pill-sky" data-i18n="pill3">🎮 Keyboard / Mouse / Gamepad</span>
           </div>
 
           <h1 class="hero-title">
-            毛绒大暴走
-            <span class="hero-title-sub">逃离喧嚣 · ANIMAL RAMPAGE</span>
+            <span data-i18n="heroTitleMain">Animal Rampage</span>
+            <span class="hero-title-sub" data-i18n="heroTitleSub">ESCAPE THE NOISE · 毛绒大暴走</span>
           </h1>
 
-          <p class="hero-desc">
-            受够了早高峰电驴、广场舞大喇叭和 996 催命闹钟？选择你的本命毛绒主角，拉起 3 席战术萌宠小队，撞飞共享单车、砸碎噪音基站，一路突破三大街区，奔向阳光大草地！
+          <p class="hero-desc" data-i18n="heroDesc">
+            Fed up with rush-hour scooters, booming plaza speakers, and endless alarm clocks? Pick your favorite fluffy hero, recruit a 3-buddy stampede squad, kick shared bikes like bowling balls, and smash your way to the Sunny Meadow!
           </p>
 
           <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="./play/">
+            <a class="btn btn-primary btn-lg play-link" href="./play/?lang=en">
               <span class="btn-icon">🎮</span>
-              <span>立即在线开玩</span>
+              <span data-i18n="ctaPlay">Play in Browser Now</span>
             </a>
             <a class="btn btn-secondary btn-lg" href="#heroes">
-              <span>查看 4 位主角</span>
+              <span data-i18n="ctaHeroes">Meet the 4 Heroes</span>
             </a>
           </div>
 
-          <div class="hero-stats">
-            <div class="stat-chip"><strong>4 位</strong><span>个性毛绒主角</span></div>
-            <div class="stat-chip"><strong>6 位</strong><span>弹跳暴走伙伴</span></div>
-            <div class="stat-chip"><strong>6 种</strong><span>跨流派融合技</span></div>
-            <div class="stat-chip"><strong>5 阶</strong><span>喧嚣进阶挑战</span></div>
-          </div>
+          <div class="hero-stats" id="heroStats"></div>
         </div>
       </div>
 
-      <!-- Interactive Pettable Parade (mirroring the in-game Title Screen!) -->
+      <!-- Interactive Pettable Parade -->
       <div class="container parade-wrap">
-        <div class="parade-hint">👆 点一点小动物，摸摸头听它们吐槽！</div>
-        <div class="parade-stage" id="paradeStage" aria-label="互动小动物巡游"></div>
+        <div class="parade-hint" data-i18n="paradeHint">👆 Click an animal to headpat them and hear their quips!</div>
+        <div class="parade-stage" id="paradeStage" aria-label="Interactive hero parade"></div>
       </div>
     </section>
 
@@ -95,12 +91,12 @@
     <section class="section" id="heroes">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag tag-butter">🐾 4 大主角 · 8 种流派形态</span>
-          <h2 class="section-title">选择你的逃亡主角</h2>
-          <p class="section-desc">每只小动物都拥有专属本体连招、无敌主动技、清屏大招、双切换流派与 3 项质变进化。</p>
+          <span class="section-tag tag-butter" data-i18n="heroesTag">🐾 4 Heroes · 8 Loadout Styles</span>
+          <h2 class="section-title" data-i18n="heroesTitle">Choose Your Escape Hero</h2>
+          <p class="section-desc" data-i18n="heroesDesc">Each animal features unique primary combos, an invincible Active Skill, a screen-clearing Ult, an unlockable alternate loadout, and 3 transformative evolutions.</p>
         </div>
 
-        <div class="hero-tabs" id="heroTabs" role="tablist" aria-label="角色切换"></div>
+        <div class="hero-tabs" id="heroTabs" role="tablist" aria-label="Hero switcher"></div>
         <div class="hero-showcase" id="heroShowcase"></div>
       </div>
     </section>
@@ -109,63 +105,28 @@
     <section class="section section-tint" id="features">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag tag-mint">💥 原创逃亡法则</span>
-          <h2 class="section-title">不止割草，更爽的街头破坏因果链</h2>
-          <p class="section-desc">告别站桩等怪！在无边界无缝城市街道狂飙，活用街头机关、分贝机制与流派融合破盾拆塔。</p>
+          <span class="section-tag tag-mint" data-i18n="featuresTag">💥 Street Destruction Loop</span>
+          <h2 class="section-title" data-i18n="featuresTitle">More Than Swarm-Mowing: Smart City Chaos</h2>
+          <p class="section-desc" data-i18n="featuresDesc">Sprint across seamless city blocks with no cramped arenas. Chain street props, manage city decibels, and shatter tower shields.</p>
         </div>
 
         <!-- 3-Act Journey -->
-        <div class="journey-bar">
-          <div class="journey-step">
-            <span class="journey-num">ACT 1</span>
-            <strong>🏘️ 居民区突围</strong>
-            <p>拆毁 2 座噪音基站，踢飞单车破防</p>
-          </div>
-          <div class="journey-arrow" aria-hidden="true">➜</div>
-          <div class="journey-step">
-            <span class="journey-num">ACT 2</span>
-            <strong>🏙️ 商业大道狂飙</strong>
-            <p>街头盲盒车补给 · 迎战中段施工 Boss</p>
-          </div>
-          <div class="journey-arrow" aria-hidden="true">➜</div>
-          <div class="journey-step">
-            <span class="journey-num">ACT 3</span>
-            <strong>🌸 樱花绿道决战</strong>
-            <p>击溃终极低音炮 / 早高峰地铁 Boss</p>
-          </div>
-          <div class="journey-arrow" aria-hidden="true">➜</div>
-          <div class="journey-step journey-goal">
-            <span class="journey-num">GOAL</span>
-            <strong>☀️ 阳光大草地</strong>
-            <p>收获阳光花朵 · 开启无尽或进阶挑战</p>
-          </div>
-        </div>
+        <div class="journey-bar" id="journeyBar"></div>
 
         <!-- Decibel System -->
-        <div class="db-grid">
-          <article class="story-card db-card db-loud">
-            <div class="card-badge badge-coral">🔊 ≥ 80 dB · 噪音警报</div>
-            <h3>高风险狂暴收益</h3>
-            <p>城市喧嚣爆表！噪音怪全面提速进攻，但你的毛绒主角也将被彻底激怒：<strong>暴击率 +15%、怒气获取 +40%</strong>，适合追求极限爆发的高手以战养战。</p>
-          </article>
-          <article class="story-card db-card db-quiet">
-            <div class="card-badge badge-mint">🍃 ≤ 50 dB · 静音破防</div>
-            <h3>清风回血 · 过载碎盾</h3>
-            <p>打爆消防栓、撞落樱花雨或释放静音技能压低分贝！触发静音破防后<strong>自动过载击碎附近噪音基站的 70% 减伤护盾</strong>，并获得清风回血加成。</p>
-          </article>
-        </div>
+        <div class="db-grid" id="dbGrid"></div>
 
         <!-- Street Interactive Props -->
         <div class="subsection-head">
-          <h3>🚲 街头物理互动机关</h3>
-          <p>整条街都是你的武器库——撞飞单车像保龄球一样横扫怪潮，还能触发连锁爆炸！</p>
+          <h3 data-i18n="propsTitle">🚲 Interactive Street Props</h3>
+          <p data-i18n="propsDesc">Every street is your playground—launch bikes like bowling balls and trigger chain explosions!</p>
         </div>
         <div class="props-grid" id="propsGrid"></div>
 
         <!-- 4 Archetypes + 6 Duo Fusions -->
         <div class="subsection-head">
-          <h3>⚡ 4 大构筑流派 & 6 大双核融合技</h3>
-          <p>任意两大流派各凑齐 ≥2 点，立刻解锁全屏 3D 联动融合大技；更有 10 张高风险高回报「变律遗物」改写战局！</p>
+          <h3 data-i18n="buildsTitle">⚡ 4 Build Archetypes & 6 Duo Fusions</h3>
+          <p data-i18n="buildsDesc">Reach ≥2 points in any two archetypes to unlock 3D Duo-Fusion ultimates, plus 10 high-risk Curse Relics!</p>
         </div>
         <div class="archetype-grid" id="archetypeGrid"></div>
         <div class="fusion-grid" id="fusionGrid"></div>
@@ -176,16 +137,16 @@
     <section class="section" id="squad">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag tag-pink">🤝 3 席战术暴走小队</span>
-          <h2 class="section-title">拒绝无脑悬浮武器，拉起会弹跳的萌宠小队</h2>
-          <p class="section-desc">从 6 位性格迥异的小伙伴中精选 3 位并肩冲锋，升至 Lv.5 解锁 ★终极觉醒，凑齐羁绊立刻释放合体大招！</p>
+          <span class="section-tag tag-pink" data-i18n="squadTag">🤝 3-Slot Stampede Squad</span>
+          <h2 class="section-title" data-i18n="squadTitle">Bouncing Animal Buddies, Not Orbiting Turrets</h2>
+          <p class="section-desc" data-i18n="squadDesc">Recruit 3 pals from 6 unique buddies, awaken them at Lv.5, and pair them to unleash synchronized synergy combos!</p>
         </div>
 
         <div class="buddy-grid" id="buddyGrid"></div>
 
         <div class="subsection-head">
-          <h3>✨ 小队羁绊联动</h3>
-          <p>特定伙伴同场或凑齐 3 位满编小队，自动激活专属团队羁绊。</p>
+          <h3 data-i18n="synergyTitle">✨ Squad Synergy Bonds</h3>
+          <p data-i18n="synergyDesc">Pair specific buddies or assemble a full 3-buddy squad to activate team-wide combo effects.</p>
         </div>
         <div class="synergy-grid" id="synergyGrid"></div>
       </div>
@@ -195,17 +156,12 @@
     <section class="section section-tint" id="enemies">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag tag-lavender">📢 城市噪音图鉴</span>
-          <h2 class="section-title">把所有扰民噪音统统砸哑！</h2>
-          <p class="section-desc">从蜂拥而至的叮铃小闹钟，到气势汹汹的广场舞低音炮之王与早高峰地铁狂飙号。</p>
+          <span class="section-tag tag-lavender" data-i18n="enemiesTag">📢 City Noise Bestiary</span>
+          <h2 class="section-title" data-i18n="enemiesTitle">Silence Every Nuisance in Town!</h2>
+          <p class="section-desc" data-i18n="enemiesDesc">From swarming alarm clocks to King Boombox and the Rush-Hour Express Subway.</p>
         </div>
 
-        <div class="filter-bar" id="enemyFilter" role="tablist" aria-label="敌人图鉴筛选">
-          <button class="filter-btn active" data-filter="boss" role="tab" aria-selected="true">👑 霸主 Boss (3)</button>
-          <button class="filter-btn" data-filter="mob" role="tab" aria-selected="false">📢 噪音怪潮 (11)</button>
-          <button class="filter-btn" data-filter="all" role="tab" aria-selected="false">全部展示 (14)</button>
-        </div>
-
+        <div class="filter-bar" id="enemyFilter" role="tablist" aria-label="Bestiary filter"></div>
         <div class="enemy-grid" id="enemyGrid"></div>
       </div>
     </section>
@@ -214,43 +170,22 @@
     <section class="section" id="controls">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag tag-sky">⌨️ 极速上手</span>
-          <h2 class="section-title">操作指南与网页游玩说明</h2>
+          <span class="section-tag tag-sky" data-i18n="controlsTag">⌨️ Quick Start</span>
+          <h2 class="section-title" data-i18n="controlsTitle">Controls & Web Play Guide</h2>
         </div>
 
-        <div class="controls-layout">
-          <div class="story-card controls-card">
-            <h3>🕹️ 键鼠 / 手柄操作</h3>
-            <ul class="key-list">
-              <li><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑↓←→</kbd></span><span>自由移动（支持左摇杆 / 十字键）</span></li>
-              <li><span class="keys"><kbd>Space</kbd> / <kbd>鼠标右键</kbd></span><span>释放专属主动技（翻滚 / 钻箱 / 仓鼠球 / 温泉）</span></li>
-              <li><span class="keys"><kbd>E</kbd></span><span>怒气满格释放全屏暴走大招</span></li>
-              <li><span class="keys"><kbd>Tab</kbd></span><span>一键切换自动瞄准 / 鼠标手动瞄准</span></li>
-              <li><span class="keys"><kbd>Esc</kbd></span><span>暂停 / 打开图鉴与设置</span></li>
-            </ul>
-          </div>
-
-          <div class="story-card tips-card">
-            <h3>🌐 浏览器在线游玩贴士</h3>
-            <ul class="tip-list">
-              <li><strong>即开即玩免安装</strong>：基于 Godot 4.7 + WebGL2 导出，推荐使用 Chrome / Edge / Safari / Firefox 最新版。</li>
-              <li><strong>首次资源加载</strong>：进入游玩页需加载约 30–40 MB 美术与音频包，请稍候几秒，之后可秒进后续对局。</li>
-              <li><strong>自动本地存档</strong>：阳光花朵、毛绒工坊强化、饰品与成就均自动保存在当前浏览器本地存储中。</li>
-              <li><strong>声音解锁</strong>：受浏览器策略限制，进入游戏后点击一次画面即可开启完整 BGM 与软萌音效。</li>
-            </ul>
-          </div>
-        </div>
+        <div class="controls-layout" id="controlsLayout"></div>
 
         <!-- Final Victory-Themed CTA Banner -->
         <div class="cta-banner">
           <div class="cta-banner-bg" style="background-image: url('./art/bg_victory.png');" aria-hidden="true"></div>
           <div class="cta-banner-overlay" aria-hidden="true"></div>
           <div class="cta-banner-inner">
-            <h2>准备好了吗？冲向阳光大草地！</h2>
-            <p>无需下载，现在就在浏览器里开启你的毛绒大暴走。</p>
+            <h2 data-i18n="ctaBannerTitle">Ready to Reach the Sunny Meadow?</h2>
+            <p data-i18n="ctaBannerDesc">No download required—jump straight into the browser version right now.</p>
             <div class="cta-banner-actions">
-              <a class="btn btn-primary btn-lg" href="./play/">🎮 启动网页版游戏</a>
-              <a class="btn btn-secondary btn-lg" href="https://github.com/chaosbodon/animal-rampage" target="_blank" rel="noopener">⭐ 查看 GitHub 源码</a>
+              <a class="btn btn-primary btn-lg play-link" href="./play/?lang=en" data-i18n="ctaBannerPlay">🎮 Launch Web Game</a>
+              <a class="btn btn-secondary btn-lg" href="https://github.com/chaosbodon/animal-rampage" target="_blank" rel="noopener" data-i18n="ctaBannerRepo">⭐ View GitHub Repo</a>
             </div>
           </div>
         </div>
@@ -261,13 +196,13 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-left">
-        <img src="./art/app_icon.png" alt="毛绒大暴走" width="32" height="32" />
-        <span><strong>毛绒大暴走：逃离喧嚣</strong> · Animal Rampage</span>
+        <img src="./art/app_icon.png" alt="Animal Rampage" width="32" height="32" />
+        <span data-i18n="footerBrand"><strong>Animal Rampage: Escape the Noise</strong></span>
       </div>
       <div class="footer-right">
         <span>Built with Godot 4.7 · Deployed on GitHub Pages</span>
-        <a href="./play/">在线游玩</a>
-        <a href="https://github.com/chaosbodon/animal-rampage" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a class="play-link" href="./play/?lang=en" data-i18n="footerPlay">Play Online</a>
+        <a href="https://github.com/chaosbodon/animal-rampage" target="_blank" rel="noopener" data-i18n="footerRepo">GitHub Repo</a>
       </div>
     </div>
   </footer>

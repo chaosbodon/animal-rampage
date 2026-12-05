@@ -6,6 +6,7 @@ signal play_pressed
 var _time: float = 0.0
 var _bgm_btn: Button = null
 var _sfx_btn: Button = null
+var _lang_btn: Button = null
 var _set_btn: Button = null
 var _start_btn: Button = null
 var _workshop_btn: Button = null
@@ -83,7 +84,7 @@ func _has_active_workshop_body_btn() -> bool:
 
 func _get_main_focus_ring() -> Array[Control]:
 	var ring: Array[Control] = []
-	for c in [_start_btn, _workshop_btn, _guide_btn, _bgm_btn, _sfx_btn, _set_btn]:
+	for c in [_start_btn, _workshop_btn, _guide_btn, _lang_btn, _bgm_btn, _sfx_btn, _set_btn]:
 		if is_instance_valid(c) and not c.disabled and c.focus_mode != Control.FOCUS_NONE:
 			ring.append(c)
 	return ring
@@ -341,14 +342,14 @@ func _gui_input(event: InputEvent) -> void:
 				item["happy"] = 1.9
 				item["pet_n"] = int(item["pet_n"]) + 1
 				var quips: Array = DataCatalog.ANIMALS[aid]["pet_quips"]
-				item["speech"] = String(quips[int(item["pet_n"]) % quips.size()])
+				item["speech"] = I18n.tx(String(quips[int(item["pet_n"]) % quips.size()]))
 				if SaveManager != null:
 					var pet_res := SaveManager.try_add_pet_bond_xp(aid, 3)
 					if bool(pet_res.get("leveled_up", false)):
-						item["speech"] = "💕 亲密度 Lv.%d!!" % SaveManager.get_hero_bond_level(aid)
+						item["speech"] = I18n.t("💕 亲密度 Lv.%d!!", "💕 Bond Lv.%d!!") % SaveManager.get_hero_bond_level(aid)
 					elif int(pet_res.get("granted", 0)) == 0 and not bool(item.get("cap_warned", false)):
 						item["cap_warned"] = true
-						item["speech"] = "💕 撸毛上限已满~ 跑完一局再来!"
+						item["speech"] = I18n.t("💕 撸毛上限已满~ 跑完一局再来!", "💕 Pet limit reached! Play a run for more!")
 				item["speech_t"] = 2.2
 				AudioSynth.play("pet", -5.0, randf_range(0.95, 1.15))
 				for h in range(6):
@@ -494,6 +495,16 @@ func _build_ui() -> void:
 	top_sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	arow.add_child(top_sp)
 
+	_lang_btn = Button.new()
+	_lang_btn.text = "🌐 中文" if I18n.is_en() else "🌐 EN"
+	UITheme.style_button(_lang_btn, Color("#FFF7DC", 0.94), UITheme.TEXT_MAIN, 14)
+	_lang_btn.pressed.connect(func():
+		AudioSynth.play("ui_click")
+		if I18n != null:
+			I18n.toggle_lang()
+	)
+	arow.add_child(_lang_btn)
+
 	_bgm_btn = Button.new()
 	_bgm_btn.pressed.connect(func():
 		AudioSynth.play("ui_click")
@@ -509,7 +520,7 @@ func _build_ui() -> void:
 	arow.add_child(_sfx_btn)
 
 	var set_btn := Button.new()
-	set_btn.text = "⚙️ 设置"
+	set_btn.text = I18n.t("⚙️ 设置", "⚙️ Settings")
 	UITheme.style_button(set_btn, Color("#FFFDF8", 0.92), UITheme.TEXT_MAIN, 14)
 	set_btn.pressed.connect(func():
 		AudioSynth.play("ui_click")
@@ -544,20 +555,20 @@ func _build_ui() -> void:
 	plaque.add_child(pv)
 
 	var badge := Label.new()
-	badge.text = "✨ 可爱软萌肉鸽割草 · 逃离喧闹城市 ✨"
+	badge.text = I18n.t("✨ 可爱软萌肉鸽割草 · 逃离喧闹城市 ✨", "✨ Cozy Action Roguelite · Escape the Noisy City ✨")
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.add_theme_font_size_override("font_size", 15)
 	badge.add_theme_color_override("font_color", UITheme.PINK_DARK)
 	pv.add_child(badge)
 
 	var title := Label.new()
-	title.text = "🐾 毛绒大暴走"
+	title.text = I18n.t("🐾 毛绒大暴走", "🐾 Animal Rampage")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UITheme.style_display_label(title, 54, Color("#FFFDF8"), 7, UITheme.OUTLINE)
+	UITheme.style_display_label(title, 54 if I18n.is_zh() else 48, Color("#FFFDF8"), 7, UITheme.OUTLINE)
 	pv.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "逃离喧嚣 · ANIMAL RAMPAGE"
+	sub.text = I18n.t("逃离喧嚣 · ANIMAL RAMPAGE", "ESCAPE THE NOISE · 毛绒大暴走")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UITheme.style_display_label(sub, 20, UITheme.BUTTER_DARK, 0)
 	pv.add_child(sub)
@@ -570,8 +581,8 @@ func _build_ui() -> void:
 
 	var start_btn := Button.new()
 	start_btn.custom_minimum_size = Vector2(330, 58)
-	start_btn.text = "🚀 选择萌宠 · 开始暴走！"
-	start_btn.add_theme_font_size_override("font_size", 22)
+	start_btn.text = I18n.t("🚀 选择萌宠 · 开始暴走！", "🚀 Pick a Hero · Start Rampage!")
+	start_btn.add_theme_font_size_override("font_size", 22 if I18n.is_zh() else 20)
 	UITheme.style_button(start_btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 20)
 	start_btn.pressed.connect(func():
 		AudioSynth.play("buy", -4.0)
@@ -587,7 +598,7 @@ func _build_ui() -> void:
 
 	var workshop_btn := Button.new()
 	workshop_btn.custom_minimum_size = Vector2(205, 48)
-	workshop_btn.text = "🌻 阳光工坊 & 装扮"
+	workshop_btn.text = I18n.t("🌻 阳光工坊 & 装扮", "🌻 Sunny Workshop")
 	workshop_btn.add_theme_font_size_override("font_size", 16)
 	UITheme.style_button(workshop_btn, UITheme.MINT, UITheme.TEXT_MAIN, 16)
 	workshop_btn.pressed.connect(func():
@@ -599,7 +610,7 @@ func _build_ui() -> void:
 
 	var guide_btn := Button.new()
 	guide_btn.custom_minimum_size = Vector2(195, 48)
-	guide_btn.text = "📖 玩法 & 怪物图鉴"
+	guide_btn.text = I18n.t("📖 玩法 & 怪物图鉴", "📖 Guide & Bestiary")
 	guide_btn.add_theme_font_size_override("font_size", 16)
 	UITheme.style_button(guide_btn, Color("#FFFDF8", 0.94), UITheme.TEXT_MAIN, 16)
 	guide_btn.pressed.connect(func():
@@ -616,7 +627,7 @@ func _build_ui() -> void:
 	pet_pill.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#FFFDF8", 0.88), UITheme.OUTLINE_SOFT, 14, 2, 2, 16, 6))
 	stack.add_child(pet_pill)
 	var pet_hint := Label.new()
-	pet_hint.text = "💡 小彩蛋：直接点下方草地上蹦跳的小动物可以摸摸头哦~"
+	pet_hint.text = I18n.t("💡 小彩蛋：直接点下方草地上蹦跳的小动物可以摸摸头哦~", "💡 Tip: Click the hopping animals on the meadow below to pet them!")
 	pet_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pet_hint.add_theme_font_size_override("font_size", 13)
 	pet_hint.add_theme_color_override("font_color", UITheme.OUTLINE)
@@ -654,7 +665,13 @@ func _build_ui() -> void:
 	tab_row.add_theme_constant_override("separation", 10)
 	gv.add_child(tab_row)
 
-	for pair in [["rules", "🎮 核心玩法"], ["squad", "🐾 流派/进化"], ["enemies", "📢 噪音图鉴 (%d)" % DataCatalog.ENEMY_GUIDE.size()], ["props", "🚲 城市机关"], ["history", "📜 历史战绩"]]:
+	for pair in [
+		["rules", I18n.t("🎮 核心玩法", "🎮 How to Play")],
+		["squad", I18n.t("🐾 流派/进化", "🐾 Builds/Evos")],
+		["enemies", I18n.t("📢 噪音图鉴 (%d)", "📢 Bestiary (%d)") % DataCatalog.ENEMY_GUIDE.size()],
+		["props", I18n.t("🚲 城市机关", "🚲 Props")],
+		["history", I18n.t("📜 历史战绩", "📜 History")],
+	]:
 		var tb := Button.new()
 		tb.text = pair[1]
 		UITheme.style_button(tb, UITheme.BUTTER, UITheme.TEXT_MAIN, 14)
@@ -670,7 +687,7 @@ func _build_ui() -> void:
 	tab_row.add_child(tsp)
 
 	var close_btn := Button.new()
-	close_btn.text = "✖ 关闭"
+	close_btn.text = I18n.t("✖ 关闭", "✖ Close")
 	UITheme.style_button(close_btn, UITheme.PINK, UITheme.TEXT_MAIN, 14)
 	close_btn.pressed.connect(func():
 		AudioSynth.play("ui_click")
@@ -717,7 +734,11 @@ func _build_ui() -> void:
 	w_top.add_theme_constant_override("separation", 10)
 	wv.add_child(w_top)
 
-	for pair in [["upgrades", "🌻 永久强化"], ["wardrobe", "🎀 萌宠装扮屋"], ["achievements", "🎯 悬赏 & 🏆成就"]]:
+	for pair in [
+		["upgrades", I18n.t("🌻 永久强化", "🌻 Upgrades")],
+		["wardrobe", I18n.t("🎀 萌宠装扮屋", "🎀 Wardrobe")],
+		["achievements", I18n.t("🎯 悬赏 & 🏆成就", "🎯 Bounties & 🏆")],
+	]:
 		var wb := Button.new()
 		wb.text = pair[1]
 		UITheme.style_button(wb, UITheme.BUTTER, UITheme.TEXT_MAIN, 14)
@@ -741,7 +762,7 @@ func _build_ui() -> void:
 	sf_pill.add_child(_workshop_sf_label)
 
 	var wclose := Button.new()
-	wclose.text = "✖ 关闭"
+	wclose.text = I18n.t("✖ 关闭", "✖ Close")
 	UITheme.style_button(wclose, UITheme.PINK, UITheme.TEXT_MAIN, 14)
 	wclose.pressed.connect(func():
 		AudioSynth.play("ui_click")
@@ -777,7 +798,16 @@ func _build_ui() -> void:
 func _wire_main_focus_neighbors() -> void:
 	if _bgm_btn == null or _sfx_btn == null or _set_btn == null or _start_btn == null or _workshop_btn == null or _guide_btn == null:
 		return
-	_bgm_btn.focus_neighbor_left = _set_btn.get_path()
+	if _lang_btn != null:
+		_lang_btn.focus_neighbor_left = _set_btn.get_path()
+		_lang_btn.focus_neighbor_right = _bgm_btn.get_path()
+		_lang_btn.focus_neighbor_bottom = _start_btn.get_path()
+		_lang_btn.focus_neighbor_top = _workshop_btn.get_path()
+		_bgm_btn.focus_neighbor_left = _lang_btn.get_path()
+		_set_btn.focus_neighbor_right = _lang_btn.get_path()
+	else:
+		_bgm_btn.focus_neighbor_left = _set_btn.get_path()
+		_set_btn.focus_neighbor_right = _bgm_btn.get_path()
 	_bgm_btn.focus_neighbor_right = _sfx_btn.get_path()
 	_bgm_btn.focus_neighbor_bottom = _start_btn.get_path()
 	_bgm_btn.focus_neighbor_top = _workshop_btn.get_path()
@@ -788,7 +818,6 @@ func _wire_main_focus_neighbors() -> void:
 	_sfx_btn.focus_neighbor_top = _guide_btn.get_path()
 
 	_set_btn.focus_neighbor_left = _sfx_btn.get_path()
-	_set_btn.focus_neighbor_right = _bgm_btn.get_path()
 	_set_btn.focus_neighbor_bottom = _start_btn.get_path()
 	_set_btn.focus_neighbor_top = _guide_btn.get_path()
 
@@ -811,10 +840,10 @@ func _wire_main_focus_neighbors() -> void:
 
 func _sync_audio_pills() -> void:
 	if _bgm_btn != null:
-		_bgm_btn.text = "🎵 音乐：开" if AudioSynth.bgm_enabled else "🎵 音乐：关"
+		_bgm_btn.text = I18n.t("🎵 音乐：开", "🎵 BGM: On") if AudioSynth.bgm_enabled else I18n.t("🎵 音乐：关", "🎵 BGM: Off")
 		UITheme.style_button(_bgm_btn, Color("#FFFDF8", 0.92) if AudioSynth.bgm_enabled else Color("#E5DDD5", 0.92), UITheme.TEXT_MAIN, 14)
 	if _sfx_btn != null:
-		_sfx_btn.text = "🔊 音效：开" if AudioSynth.sfx_enabled else "🔇 音效：关"
+		_sfx_btn.text = I18n.t("🔊 音效：开", "🔊 SFX: On") if AudioSynth.sfx_enabled else I18n.t("🔇 音效：关", "🔇 SFX: Off")
 		UITheme.style_button(_sfx_btn, Color("#FFFDF8", 0.92) if AudioSynth.sfx_enabled else Color("#E5DDD5", 0.92), UITheme.TEXT_MAIN, 14)
 	_wire_main_focus_neighbors()
 
@@ -825,9 +854,12 @@ func _refresh_profile_pill() -> void:
 	var ach_done := SaveManager.get_unlocked_count()
 	var ach_total := SaveManager.ACHIEVEMENTS.size()
 	var wins := int(SaveManager.records.get("victories", 0))
-	_profile_label.text = "🌻 阳光花朵: %d   🏆 成就: %d/%d   👑 通关: %d 次" % [SaveManager.sunflowers, ach_done, ach_total, wins]
+	_profile_label.text = I18n.t(
+		"🌻 阳光花朵: %d   🏆 成就: %d/%d   👑 通关: %d 次",
+		"🌻 Sunflowers: %d   🏆 Trophies: %d/%d   👑 Clears: %d"
+	) % [SaveManager.sunflowers, ach_done, ach_total, wins]
 	if _workshop_sf_label != null:
-		_workshop_sf_label.text = "🌻 余额：%d 朵" % SaveManager.sunflowers
+		_workshop_sf_label.text = I18n.t("🌻 余额：%d 朵", "🌻 Balance: %d") % SaveManager.sunflowers
 
 
 func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
@@ -851,7 +883,7 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 
 	if tab == "upgrades":
 		var hint := Label.new()
-		hint.text = "💡 每局逃亡都能收获「🌻 阳光花朵」，永久强化对全部 4 只小动物生效！"
+		hint.text = I18n.t("💡 每局逃亡都能收获「🌻 阳光花朵」，永久强化对全部 4 只小动物生效！", "💡 Earn 🌻 Sunflowers every run! Permanent upgrades apply to all 4 heroes.")
 		hint.add_theme_font_size_override("font_size", 14)
 		hint.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 		_workshop_body.add_child(hint)
@@ -890,12 +922,12 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			row.add_child(info)
 
 			var tl := Label.new()
-			tl.text = "%s  (Lv.%d / %d)" % [up["title"], lv, max_lv]
+			tl.text = "%s  (Lv.%d / %d)" % [I18n.tx(up["title"]), lv, max_lv]
 			tl.add_theme_font_size_override("font_size", 16)
 			info.add_child(tl)
 
 			var dl := Label.new()
-			dl.text = up["desc"]
+			dl.text = I18n.tx(up["desc"])
 			dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			dl.add_theme_font_size_override("font_size", 13)
 			dl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
@@ -906,11 +938,11 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			buy_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			var b_idx := _workshop_body_btns.size()
 			if maxed:
-				buy_btn.text = "✨ 已满级"
+				buy_btn.text = I18n.t("✨ 已满级", "✨ MAX")
 				buy_btn.disabled = true
 				UITheme.style_button(buy_btn, UITheme.MINT, UITheme.TEXT_MAIN, 12)
 			else:
-				buy_btn.text = "🌻 %d 升级" % cost
+				buy_btn.text = I18n.t("🌻 %d 升级", "🌻 %d Up") % cost
 				buy_btn.disabled = SaveManager.sunflowers < cost
 				UITheme.style_button(buy_btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 12)
 				buy_btn.pressed.connect(func():
@@ -922,7 +954,7 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			_workshop_body_btns.append(buy_btn)
 
 		var boon_hdr := Label.new()
-		boon_hdr.text = "✨ 局前消耗祝福（2,955🌻满级后无限续杯 · 每次出战自动生效 1 份）"
+		boon_hdr.text = I18n.t("✨ 局前消耗祝福（2,955🌻满级后无限续杯 · 每次出战自动生效 1 份）", "✨ Pre-Run Consumable Boons (1 charge auto-used each run)")
 		boon_hdr.add_theme_font_size_override("font_size", 14)
 		boon_hdr.add_theme_color_override("font_color", Color("#C46A00"))
 		_workshop_body.add_child(boon_hdr)
@@ -959,12 +991,12 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			brow.add_child(binfo)
 
 			var btl := Label.new()
-			btl.text = "%s  (储备：%d 份)" % [b["title"], owned_cnt]
+			btl.text = I18n.t("%s  (储备：%d 份)", "%s  (Stock: %d)") % [I18n.tx(b["title"]), owned_cnt]
 			btl.add_theme_font_size_override("font_size", 15)
 			binfo.add_child(btl)
 
 			var bdl := Label.new()
-			bdl.text = b["desc"]
+			bdl.text = I18n.tx(b["desc"])
 			bdl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			bdl.add_theme_font_size_override("font_size", 12)
 			bdl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
@@ -973,7 +1005,7 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			var bbuy := Button.new()
 			bbuy.custom_minimum_size = Vector2(118, 42)
 			bbuy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			bbuy.text = "🌻 %d 备战" % bcost
+			bbuy.text = I18n.t("🌻 %d 备战", "🌻 %d Prep") % bcost
 			bbuy.disabled = SaveManager.sunflowers < bcost
 			UITheme.style_button(bbuy, b["color"] if SaveManager.sunflowers >= bcost else Color("#E5DDD5"), UITheme.TEXT_MAIN, 12)
 			var bb_idx := _workshop_body_btns.size()
@@ -986,7 +1018,7 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			_workshop_body_btns.append(bbuy)
 	elif tab == "wardrobe":
 		var hint := Label.new()
-		hint.text = "🎀 解锁并穿戴萌宠专属饰品！会实时戴在所有小动物头顶/脖子上，并附带强力开局被动！"
+		hint.text = I18n.t("🎀 解锁并穿戴萌宠专属饰品！会实时戴在所有小动物头顶/脖子上，并附带强力开局被动！", "🎀 Unlock & equip cute accessories worn live on every hero with starter passives!")
 		hint.add_theme_font_size_override("font_size", 14)
 		hint.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 		_workshop_body.add_child(hint)
@@ -1024,12 +1056,12 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			row.add_child(info)
 
 			var tl := Label.new()
-			tl.text = "%s%s" % [acc["name"], "  ✨穿戴中" if eq else ""]
+			tl.text = "%s%s" % [I18n.tx(acc["name"]), I18n.t("  ✨穿戴中", "  ✨Equipped") if eq else ""]
 			tl.add_theme_font_size_override("font_size", 16)
 			info.add_child(tl)
 
 			var dl := Label.new()
-			dl.text = acc["desc"]
+			dl.text = I18n.tx(acc["desc"])
 			dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			dl.add_theme_font_size_override("font_size", 13)
 			dl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
@@ -1040,11 +1072,11 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			var w_idx := _workshop_body_btns.size()
 			if eq:
-				btn.text = "✅ 已穿戴"
+				btn.text = I18n.t("✅ 已穿戴", "✅ Worn")
 				btn.disabled = true
 				UITheme.style_button(btn, UITheme.MINT, UITheme.TEXT_MAIN, 12)
 			elif owned:
-				btn.text = "🎀 立刻穿戴"
+				btn.text = I18n.t("🎀 立刻穿戴", "🎀 Equip")
 				UITheme.style_button(btn, UITheme.SKY, UITheme.TEXT_MAIN, 12)
 				btn.pressed.connect(func():
 					SaveManager.buy_or_equip_accessory(aid)
@@ -1052,7 +1084,7 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 					_open_workshop("wardrobe", w_idx)
 				)
 			else:
-				btn.text = "🌻 %d 解锁" % cost
+				btn.text = I18n.t("🌻 %d 解锁", "🌻 %d Unlock") % cost
 				btn.disabled = SaveManager.sunflowers < cost
 				UITheme.style_button(btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 12)
 				btn.pressed.connect(func():
@@ -1065,7 +1097,7 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 	else:
 		# Active Rolling Bounty Quests (always 3 fresh goals!)
 		var bt_title := Label.new()
-		bt_title.text = "🎯 当前暴走悬赏（完成后自动领奖并刷新新任务！）"
+		bt_title.text = I18n.t("🎯 当前暴走悬赏（完成后自动领奖并刷新新任务！）", "🎯 Active Bounties (auto-claim & refresh on completion!)")
 		bt_title.add_theme_font_size_override("font_size", 16)
 		_workshop_body.add_child(bt_title)
 
@@ -1081,11 +1113,11 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			qv.add_theme_constant_override("separation", 4)
 			qpc.add_child(qv)
 			var qt := Label.new()
-			qt.text = "%s %s (+%d🌻)" % [q["icon"], q["title"], int(q["reward"])]
+			qt.text = "%s %s (+%d🌻)" % [q["icon"], I18n.tx(q["title"]), int(q["reward"])]
 			qt.add_theme_font_size_override("font_size", 14)
 			qv.add_child(qt)
 			var qd := Label.new()
-			qd.text = q["desc"]
+			qd.text = I18n.tx(q["desc"])
 			qd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			qd.add_theme_font_size_override("font_size", 12)
 			qd.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
@@ -1103,7 +1135,10 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 		var rl := Label.new()
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rl.add_theme_font_size_override("font_size", 13)
-		rl.text = "📊 总场次: %d   👑 通关: %d   ⏱ 最快通关: %s   ♾️ 无尽最长: %s (%d轮)   💥 最高击飞: %d   🔥 最高连击: %d" % [
+		rl.text = I18n.t(
+			"📊 总场次: %d   👑 通关: %d   ⏱ 最快通关: %s   ♾️ 无尽最长: %s (%d轮)   💥 最高击飞: %d   🔥 最高连击: %d",
+			"📊 Runs: %d   👑 Clears: %d   ⏱ Fastest: %s   ♾️ Endless: %s (%d loops)   💥 Best KOs: %d   🔥 Max Combo: %d"
+		) % [
 			int(rec.get("runs_played", 0)), int(rec.get("victories", 0)), fast_txt,
 			end_txt, int(rec.get("best_endless_loops", 0)),
 			int(rec.get("best_kills", 0)), int(rec.get("best_combo", 0))
@@ -1133,11 +1168,11 @@ func _open_workshop(tab: String, focus_item_idx: int = -1) -> void:
 			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			h.add_child(v)
 			var tl := Label.new()
-			tl.text = "%s  (%s)" % [a["title"], "✅ 已达成" if done else ("奖励 +%d🌻" % int(a["reward"]))]
+			tl.text = "%s  (%s)" % [I18n.tx(a["title"]), I18n.t("✅ 已达成", "✅ Unlocked") if done else (I18n.t("奖励 +%d🌻", "+%d🌻") % int(a["reward"]))]
 			tl.add_theme_font_size_override("font_size", 15)
 			v.add_child(tl)
 			var dl := Label.new()
-			dl.text = a["desc"]
+			dl.text = I18n.tx(a["desc"])
 			dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			dl.add_theme_font_size_override("font_size", 12)
 			dl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
@@ -1264,9 +1299,27 @@ func _open_guide(tab: String) -> void:
 	match tab:
 		"rules":
 			var blocks := [
-				["🏃 无边界自由大逃亡 + 本体连招", GameState.format_key_tokens("不再受限于小方块关卡！在无边界无缝衔接的城市街道自由狂飙，每只小动物拥有独特的本体连招重击 + 专属主动技 (Space/右键) + 暴走大招 (E)，按 Tab 可随时切换自动/鼠标手动瞄准！")],
-				["🐾 原创核心：「3 席战术暴走小队 + 主动羁绊」", "告别无脑站桩的悬浮武器！升级或砸爆「📢 噪音基站」觉醒宝箱时，可从 6 位性格迥异的小伙伴中精选 3 位组成专属暴走小队（升至 Lv.5 解锁 ★终极觉醒），凑齐组合立刻激活「雷暴新星 / 拆迁空袭 / 莲华静音结界 / 合体冲锋」等 3D 联动大技！持续走位保持高「⚡ 暴走动能」可让全队火力全开！"],
-				["💥 核心玩法法则：3 幕出城主线 + 基站破盾因果链", "• 跟着脚下的「金色出城箭头」沿 3 大街区一路突围（居民区 → 商业大道 → 樱花绿道），每幕拆毁 2 座、共 6 座「📢 噪音基站」，并在幕间偶遇「🚐 街头盲盒补给车」用静音币购置强力补给，最终击败 Boss 即可通关！\n• 每座基站自带「🛡️ 声波护盾(减伤70%)」，三种聪明破盾方式任选：① 撞飞路边单车/小黄车直接砸碎护盾并爆 35% 血量；② 打爆消防栓/撞樱花树把分贝压至 ≤50 dB 过载破盾；③ 击杀基站旁的「👑 护卫精英」！\n• 城市分贝（dB）：≥80 dB 进入「噪音警报」（怪更激进，但暴击+15%、怒气+40%）；≤50 dB 进入「静音破防」（自动破盾 + 清风回血）。"],
+				[
+					I18n.t("🏃 无边界自由大逃亡 + 本体连招", "🏃 Seamless Open-City Escape + Hero Combos"),
+					GameState.format_key_tokens(I18n.t(
+						"不再受限于小方块关卡！在无边界无缝衔接的城市街道自由狂飙，每只小动物拥有独特的本体连招重击 + 专属主动技 (Space/右键) + 暴走大招 (E)，按 Tab 可随时切换自动/鼠标手动瞄准！",
+						"Sprint across seamless city streets with no tiny room walls! Every hero packs signature combos, an Active Skill (Space/RMB), and a screen-clearing Ult (E). Press Tab anytime to toggle Auto/Manual aim!"
+					))
+				],
+				[
+					I18n.t("🐾 原创核心：「3 席战术暴走小队 + 主动羁绊」", "🐾 Signature System: 3-Buddy Stampede Squad & Synergies"),
+					I18n.t(
+						"告别无脑站桩的悬浮武器！升级或砸爆「📢 噪音基站」觉醒宝箱时，可从 6 位性格迥异的小伙伴中精选 3 位组成专属暴走小队（升至 Lv.5 解锁 ★终极觉醒），凑齐组合立刻激活「雷暴新星 / 拆迁空袭 / 莲华静音结界 / 合体冲锋」等 3D 联动大技！持续走位保持高「⚡ 暴走动能」可让全队火力全开！",
+						"Recruit up to 3 bouncing buddies from 6 quirky pals (Lv.5 unlocks ★Awakening!) and pair them to unleash Volt Nova, Carrot Airstrikes, Lotus Barriers & Full-Squad Stampedes. Keep moving to maintain ⚡Momentum!"
+					)
+				],
+				[
+					I18n.t("💥 核心玩法法则：3 幕出城主线 + 基站破盾因果链", "💥 3-Act Escape Loop + Shield-Break Tactics"),
+					I18n.t(
+						"• 跟着脚下的「金色出城箭头」沿 3 大街区一路突围（居民区 → 商业大道 → 樱花绿道），每幕拆毁 2 座、共 6 座「📢 噪音基站」，并在幕间偶遇「🚐 街头盲盒补给车」用静音币购置强力补给，最终击败 Boss 即可通关！\n• 每座基站自带「🛡️ 声波护盾(减伤70%)」，三种聪明破盾方式任选：① 撞飞路边单车/小黄车直接砸碎护盾并爆 35% 血量；② 打爆消防栓/撞樱花树把分贝压至 ≤50 dB 过载破盾；③ 击杀基站旁的「👑 护卫精英」！\n• 城市分贝（dB）：≥80 dB 进入「噪音警报」（怪更激进，但暴击+15%、怒气+40%）；≤50 dB 进入「静音破防」（自动破盾 + 清风回血）。",
+						"• Follow the golden arrow across 3 districts (Suburbs → Boulevard → Sakura Greenway), smashing 6 Noise Towers, shopping at Supply Vans, and defeating the Final Boss!\n• Towers have a 70% Shield. Break it 3 ways: ① Kick bikes/taxis into it (-35% HP!); ② Drop city noise ≤50 dB via hydrants/sakura trees; ③ Defeat its 👑 Guard Elite!\n• City dB: ≥80 dB = Noise Alert (fiercer mobs, +15% Crit & +40% Rage); ≤50 dB = Quiet Break (auto shield-shatter + heal)."
+					)
+				],
 			]
 			for b in blocks:
 				var p := PanelContainer.new()
@@ -1289,7 +1342,10 @@ func _open_guide(tab: String) -> void:
 			var disc_fus: Array = SaveManager.discovered_fusions if SaveManager != null else []
 			var disc_evo: Array = SaveManager.discovered_evolutions if SaveManager != null else []
 			var bd_title := Label.new()
-			bd_title.text = "💫 6 大跨流派双核融合技（已发现 %d/%d · 任意双流派各≥2点解锁！）" % [disc_fus.size(), DataCatalog.DUO_FUSIONS.size()]
+			bd_title.text = I18n.t(
+				"💫 6 大跨流派双核融合技（已发现 %d/%d · 任意双流派各≥2点解锁！）",
+				"💫 6 Duo-Archetype Fusions (Found %d/%d · Unlock at ≥2 pts in any 2 styles!)"
+			) % [disc_fus.size(), DataCatalog.DUO_FUSIONS.size()]
 			bd_title.add_theme_font_size_override("font_size", 17)
 			_guide_body.add_child(bd_title)
 			var fgrid := GridContainer.new()
@@ -1307,18 +1363,21 @@ func _open_guide(tab: String) -> void:
 				fv.add_theme_constant_override("separation", 4)
 				fpc.add_child(fv)
 				var ft := Label.new()
-				ft.text = "%s %s  %s" % [f["icon"], f["name"], "✅ 已发现" if found_f else "🔍 未发现"]
+				ft.text = "%s %s  %s" % [f["icon"], I18n.tx(f["name"]), I18n.t("✅ 已发现", "✅ Found") if found_f else I18n.t("🔍 未发现", "🔍 Undiscovered")]
 				ft.add_theme_font_size_override("font_size", 15)
 				fv.add_child(ft)
 				var fd := Label.new()
-				fd.text = f["desc"]
+				fd.text = I18n.tx(f["desc"])
 				fd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				fd.add_theme_font_size_override("font_size", 12)
 				fd.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 				fv.add_child(fd)
 
 			var evo_title := Label.new()
-			evo_title.text = "🌟 12 张萌宠专属形态进化（已发现 %d/12 · Lv.4 & 第2幕结束独立池抽选！）" % disc_evo.size()
+			evo_title.text = I18n.t(
+				"🌟 12 张萌宠专属形态进化（已发现 %d/12 · Lv.4 & 第2幕结束独立池抽选！）",
+				"🌟 12 Hero Evolutions (Found %d/12 · Offered at Lv.4 & Act 2 Clear!)"
+			) % disc_evo.size()
 			evo_title.add_theme_font_size_override("font_size", 17)
 			_guide_body.add_child(evo_title)
 			var egrid := GridContainer.new()
@@ -1327,7 +1386,7 @@ func _open_guide(tab: String) -> void:
 			egrid.add_theme_constant_override("v_separation", 8)
 			_guide_body.add_child(egrid)
 			for hid in DataCatalog.ANIMAL_ORDER:
-				var hname := String(DataCatalog.ANIMALS[hid]["short_name"])
+				var hname := I18n.tx(String(DataCatalog.ANIMALS[hid]["short_name"]))
 				for ev in DataCatalog.HERO_EVOLUTIONS.get(hid, []):
 					var found_e := String(ev["id"]) in disc_evo
 					var epc := PanelContainer.new()
@@ -1338,18 +1397,18 @@ func _open_guide(tab: String) -> void:
 					evb.add_theme_constant_override("separation", 3)
 					epc.add_child(evb)
 					var etl := Label.new()
-					etl.text = "%s [%s] %s %s" % [ev["icon"], hname, ev["title"], "✅" if found_e else ""]
+					etl.text = "%s [%s] %s %s" % [ev["icon"], hname, I18n.tx(ev["title"]), "✅" if found_e else ""]
 					etl.add_theme_font_size_override("font_size", 14)
 					evb.add_child(etl)
 					var edl := Label.new()
-					edl.text = String(ev["desc"])
+					edl.text = I18n.tx(String(ev["desc"]))
 					edl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 					edl.add_theme_font_size_override("font_size", 12)
 					edl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 					evb.add_child(edl)
 
 			var syn_title := Label.new()
-			syn_title.text = "✨ 暴走小队羁绊（同时招募指定小伙伴自动激活！）"
+			syn_title.text = I18n.t("✨ 暴走小队羁绊（同时招募指定小伙伴自动激活！）", "✨ Squad Synergies (auto-active when paired!)")
 			syn_title.add_theme_font_size_override("font_size", 17)
 			_guide_body.add_child(syn_title)
 			var sgrid := GridContainer.new()
@@ -1366,18 +1425,18 @@ func _open_guide(tab: String) -> void:
 				sv.add_theme_constant_override("separation", 4)
 				spc.add_child(sv)
 				var st := Label.new()
-				st.text = "%s %s" % [syn["icon"], syn["name"]]
+				st.text = "%s %s" % [syn["icon"], I18n.tx(syn["name"])]
 				st.add_theme_font_size_override("font_size", 15)
 				sv.add_child(st)
 				var sd := Label.new()
-				sd.text = syn["desc"]
+				sd.text = I18n.tx(syn["desc"])
 				sd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				sd.add_theme_font_size_override("font_size", 13)
 				sd.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 				sv.add_child(sd)
 
 			var bud_title := Label.new()
-			bud_title.text = "🐾 6 位候补小伙伴（每局精选 3 位出战，Lv.5 解锁 ★终极觉醒！）"
+			bud_title.text = I18n.t("🐾 6 位候补小伙伴（每局精选 3 位出战，Lv.5 解锁 ★终极觉醒！）", "🐾 6 Stampede Buddies (Pick 3 per run · Lv.5 unlocks ★Awakening!)")
 			bud_title.add_theme_font_size_override("font_size", 17)
 			_guide_body.add_child(bud_title)
 			var bgrid := GridContainer.new()
@@ -1395,11 +1454,11 @@ func _open_guide(tab: String) -> void:
 				bv.add_theme_constant_override("separation", 4)
 				bpc.add_child(bv)
 				var bt := Label.new()
-				bt.text = "%s %s · %s" % [bd["icon"], bd["name"], bd["role"]]
+				bt.text = "%s %s · %s" % [bd["icon"], I18n.tx(bd["name"]), I18n.tx(bd["role"])]
 				bt.add_theme_font_size_override("font_size", 15)
 				bv.add_child(bt)
 				var bdsc := Label.new()
-				bdsc.text = "%s\n%s" % [bd["desc"], bd["awaken_desc"]]
+				bdsc.text = "%s\n%s" % [I18n.tx(bd["desc"]), I18n.tx(bd["awaken_desc"])]
 				bdsc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				bdsc.add_theme_font_size_override("font_size", 12)
 				bdsc.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
@@ -1418,8 +1477,8 @@ func _open_guide(tab: String) -> void:
 				var tex := _make_atlas_icon("enemy_" + eid)
 				if tex == null:
 					tex = ArtAssets.get_enemy_tex(eid)
-				var title_s := "%s  (已击破: %d)" % [item["name"], kc]
-				grid.add_child(_make_illustrated_entry(tex, title_s, item["desc"]))
+				var title_s := I18n.t("%s  (已击破: %d)", "%s  (KOs: %d)") % [I18n.tx(item["name"]), kc]
+				grid.add_child(_make_illustrated_entry(tex, title_s, I18n.tx(item["desc"])))
 
 		"props":
 			var grid := GridContainer.new()
@@ -1432,17 +1491,17 @@ func _open_guide(tab: String) -> void:
 				var ptex := _make_atlas_icon("prop_" + pid)
 				if ptex == null:
 					ptex = ArtAssets.get_prop_tex(pid)
-				grid.add_child(_make_illustrated_entry(ptex, item["name"], item["desc"]))
+				grid.add_child(_make_illustrated_entry(ptex, I18n.tx(item["name"]), I18n.tx(item["desc"])))
 
 		"history":
 			var hist: Array = SaveManager.run_history if SaveManager != null else []
 			var h_title := Label.new()
-			h_title.text = "📜 最近 10 局毛绒大暴走战绩档案（共记录 %d 局）" % hist.size()
+			h_title.text = I18n.t("📜 最近 10 局毛绒大暴走战绩档案（共记录 %d 局）", "📜 Recent 10 Run Records (%d logged)") % hist.size()
 			h_title.add_theme_font_size_override("font_size", 17)
 			_guide_body.add_child(h_title)
 			if hist.is_empty():
 				var empty_l := Label.new()
-				empty_l.text = "还没有出城记录哦！快去选一只毛绒主角开启第一局吧！"
+				empty_l.text = I18n.t("还没有出城记录哦！快去选一只毛绒主角开启第一局吧！", "No runs recorded yet! Pick a hero and start your escape!")
 				empty_l.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 				_guide_body.add_child(empty_l)
 			else:
@@ -1450,18 +1509,21 @@ func _open_guide(tab: String) -> void:
 					var r: Dictionary = row
 					var won := bool(r.get("victory", false))
 					var aid := String(r.get("animal_id", "shiba"))
-					var aname := String(DataCatalog.ANIMALS.get(aid, DataCatalog.ANIMALS["shiba"])["short_name"])
-					var ltag := "第二流派" if String(r.get("loadout", "default")) == "alt" else "默认流派"
+					var aname := I18n.tx(String(DataCatalog.ANIMALS.get(aid, DataCatalog.ANIMALS["shiba"])["short_name"]))
+					var ltag := I18n.t("第二流派", "Alt") if String(r.get("loadout", "default")) == "alt" else I18n.t("默认流派", "Default")
 					var asc := int(r.get("ascension", 0))
 					var sec := int(r.get("elapsed", 0))
 					var pc := PanelContainer.new()
 					pc.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#EEFBF3") if won else Color("#FFF4F4"), Color("#64C987") if won else Color("#FF8FAB"), 14, 2, 0, 14, 10))
 					_guide_body.add_child(pc)
 					var lbl := Label.new()
-					lbl.text = "%s  🐾 %s(%s) · %s · 喧嚣Lv.%d  |  ⏱️ %02d:%02d  💥 击飞 %d  📢 拆塔 %d  💫 融合 %d  🌟 进化 %d  🌻 +%d" % [
-						"🏆 逃离成功!" if won else "💨 遗憾落败",
+					lbl.text = I18n.t(
+						"%s  🐾 %s(%s) · %s · 喧嚣Lv.%d  |  ⏱️ %02d:%02d  💥 击飞 %d  📢 拆塔 %d  💫 融合 %d  🌟 进化 %d  🌻 +%d",
+						"%s  🐾 %s(%s) · %s · Asc.%d  |  ⏱️ %02d:%02d  💥 KOs %d  📢 Towers %d  💫 Fus %d  🌟 Evo %d  🌻 +%d"
+					) % [
+						I18n.t("🏆 逃离成功!", "🏆 Victory!") if won else I18n.t("💨 遗憾落败", "💨 Defeat"),
 						aname, ltag,
-						String(SaveManager.GAME_MODES.get(String(r.get("mode", "normal")), SaveManager.GAME_MODES["normal"])["name"]),
+						I18n.tx(String(SaveManager.GAME_MODES.get(String(r.get("mode", "normal")), SaveManager.GAME_MODES["normal"])["name"])),
 						asc, sec / 60, sec % 60,
 						int(r.get("kills", 0)), int(r.get("towers", 0)),
 						(r.get("fusions", []) as Array).size(),

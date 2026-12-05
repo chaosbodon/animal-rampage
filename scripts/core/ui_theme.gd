@@ -57,7 +57,9 @@ static func clear_cache() -> void:
 	_cached_focus_styles.clear()
 
 
-static func _make_emoji_fallback() -> SystemFont:
+static func _make_emoji_fallback() -> Font:
+	# Bundled Twemoji COLRv0 font ensures crisp color emoji on Web (WASM), Linux, Windows & macOS
+	# where SystemFont cannot access host OS emoji fonts.
 	var emoji_sf := SystemFont.new()
 	emoji_sf.font_names = PackedStringArray([
 		"Apple Color Emoji",
@@ -66,6 +68,13 @@ static func _make_emoji_fallback() -> SystemFont:
 		"Segoe UI Symbol",
 		"Apple Symbols",
 	])
+	if ResourceLoader.exists("res://assets/fonts/emoji_font.ttf"):
+		var ef := load("res://assets/fonts/emoji_font.ttf") as Font
+		if ef != null:
+			var efv := FontVariation.new()
+			efv.base_font = ef
+			efv.fallbacks = [emoji_sf]
+			return efv
 	return emoji_sf
 
 

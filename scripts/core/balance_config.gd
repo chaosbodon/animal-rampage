@@ -163,6 +163,6 @@ static func get_biome_with_hysteresis(world_pos: Vector2, current_biome: int) ->
 
 static func get_biome_name(biome: int) -> String:
 	match biome:
-		0: return "喧闹居民街区"
-		1: return "早高峰商业大道"
-		_: return "郊外樱花绿道"
+		0: return I18n.t("喧闹居民街区", "Noisy Suburbs")
+		1: return I18n.t("早高峰商业大道", "Rush-Hour Boulevard")
+		_: return I18n.t("郊外樱花绿道", "Sakura Greenway")

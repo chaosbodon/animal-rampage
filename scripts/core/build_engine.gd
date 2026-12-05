@@ -78,14 +78,14 @@ func check_and_announce_milestones(arena: Node) -> void:
 				_announced_resonances["%s_2" % arch_id] = true
 				AudioSynth.play("achievement", -4.0)
 				arena.vfx.play_combo_fx(_arch_demo_recipe(arch_id), arena.player.position, arena.player.last_move_dir, 1.05)
-				arena.vfx.spawn_text(arena.player.position + Vector2(0, -90), "🌟 4件套流派觉醒：%s %s!!" % [ad["icon"], ad["tier4_name"]], ad["color"], 21, 2.0, true)
+				arena.vfx.spawn_text(arena.player.position + Vector2(0, -90), I18n.t("🌟 4件套流派觉醒：%s %s!!", "🌟 4pc Awakening: %s %s!!") % [ad["icon"], I18n.tx(ad["tier4_name"])], ad["color"], 21, 2.0, true)
 		elif p >= BalanceConfig.RESONANCE_TIER_1:
 			var k2 := "%s_2" % arch_id
 			if not _announced_resonances.has(k2):
 				_announced_resonances[k2] = true
 				AudioSynth.play("merge", -5.0)
 				arena.vfx.spawn_ring(arena.player.position, 22.0, 200.0, ad["color"], 8.0, 0.45, true)
-				arena.vfx.spawn_text(arena.player.position + Vector2(0, -84), "✨ 2件套流派共振：%s %s！" % [ad["icon"], ad["tier2_name"]], ad["color"], 19, 1.7, true)
+				arena.vfx.spawn_text(arena.player.position + Vector2(0, -84), I18n.t("✨ 2件套流派共振：%s %s！", "✨ 2pc Resonance: %s %s!") % [ad["icon"], I18n.tx(ad["tier2_name"])], ad["color"], 19, 1.7, true)
 
 	for fid in GameState.get_active_fusions():
 		if not _announced_fusions.has(fid):
@@ -95,7 +95,7 @@ func check_and_announce_milestones(arena: Node) -> void:
 					AudioSynth.play("ult", -4.0, 1.15)
 					arena.add_shake(10.0)
 					arena.vfx.play_combo_fx("fusion_" + fid, arena.player.position, arena.player.last_move_dir, 1.15)
-					arena.vfx.spawn_text(arena.player.position + Vector2(0, -104), "💫 跨流派融合技解锁：%s %s!!" % [f["icon"], f["name"]], f["color"], 22, 2.3, true)
+					arena.vfx.spawn_text(arena.player.position + Vector2(0, -104), I18n.t("💫 跨流派融合技解锁：%s %s!!", "💫 Duo Fusion Unlocked: %s %s!!") % [f["icon"], I18n.tx(f["name"])], f["color"], 22, 2.3, true)
 					break
 
 
@@ -283,7 +283,7 @@ func on_player_active_skill(arena: Node, pos: Vector2, dir: Vector2) -> void:
 
 	# DUO FUSION 💥🔥 (Blast + Rush): Leave 3 Delayed Trail Bombs!
 	if GameState.has_fusion("blast_rush") and _ready_icd("fusion_br_skill", 2.4):
-		arena.vfx.spawn_text(pos + Vector2(0, -82), "💥🔥 融合技：疾风连环轰!!", Color("#FF7A6B"), 19, 1.2, true)
+		arena.vfx.spawn_text(pos + Vector2(0, -82), I18n.t("💥🔥 融合技：疾风连环轰!!", "💥🔥 Fusion: Gale Bomb Trail!!"), Color("#FF7A6B"), 19, 1.2, true)
 		for k in range(3):
 			var bp := pos + dir * (45.0 + float(k) * 78.0)
 			_spawn_delayed_bomb(bp, 0.42 + float(k) * 0.22, 48.0 * dmg_mult, 145.0 * area_mult, "fusion_blast_rush", Color("#FF7A6B"))
@@ -296,7 +296,7 @@ func on_player_active_skill(arena: Node, pos: Vector2, dir: Vector2) -> void:
 		AudioSynth.play("silence_bonus", -4.0, 1.15)
 		arena.add_shake(8.0)
 		arena.vfx.play_combo_fx("fusion_zen_rush", zpos, dir, 1.08)
-		arena.vfx.spawn_text(pos + Vector2(0, -96), "🌸🔥 融合技：花舞十字绝影!!", Color("#FF8FAB"), 20, 1.3, true)
+		arena.vfx.spawn_text(pos + Vector2(0, -96), I18n.t("🌸🔥 融合技：花舞十字绝影!!", "🌸🔥 Fusion: Petal Cross Slash!!"), Color("#FF8FAB"), 20, 1.3, true)
 		arena.player.heal(12.0, arena)
 		arena.lower_city_db(14.0)
 		var zr_hits := _acquire_enemy_buf()
@@ -317,7 +317,7 @@ func on_silence_triggered(arena: Node, pos: Vector2) -> void:
 	if calm_rk > 0:
 		var sh := 16.0 + float(calm_rk) * 8.0 # Exact 24 / 32 / 40 by rank!
 		arena.player.shield = minf(60.0, arena.player.shield + sh)
-		arena.vfx.spawn_text(pos + Vector2(0, -108), "🎐 禅意护盾 +%d!" % int(sh), Color("#64C987"), 16, 1.1, true)
+		arena.vfx.spawn_text(pos + Vector2(0, -108), I18n.t("🎐 禅意护盾 +%d!", "🎐 Zen Shield +%d!") % int(sh), Color("#64C987"), 16, 1.1, true)
 
 
 # ==============================================================================
@@ -357,7 +357,7 @@ func _detonate_volt_shock(arena: Node, center_e: NoiseEnemy, dmg_mult: float, ar
 		arena.add_shake(8.5)
 		arena.add_hitstop(0.025)
 		arena.vfx.play_combo_fx("volt_pillar", pos, Vector2.RIGHT, 1.05)
-		arena.vfx.spawn_text(pos + Vector2(0, -78), "⚡ 雷暴觉醒：天降雷狱!!", Color("#5CAEFF"), 19, 1.15, true)
+		arena.vfx.spawn_text(pos + Vector2(0, -78), I18n.t("⚡ 雷暴觉醒：天降雷狱!!", "⚡ Volt Awaken: Sky Thunder!!"), Color("#5CAEFF"), 19, 1.15, true)
 	else:
 		arena.vfx.play_combo_fx("volt_detonate", pos, Vector2.RIGHT, 0.92)
 
@@ -437,7 +437,7 @@ func _trigger_fusion_volt_blast(arena: Node, pos: Vector2, dmg_mult: float, area
 	arena.add_shake(12.0)
 	arena.add_hitstop(0.035)
 	arena.vfx.play_combo_fx("fusion_volt_blast", pos, Vector2.RIGHT, 1.1)
-	arena.vfx.spawn_text(pos + Vector2(0, -86), "⚡💥 融合技：磁暴破城炮!!", Color("#FFB703"), 21, 1.35, true)
+	arena.vfx.spawn_text(pos + Vector2(0, -86), I18n.t("⚡💥 融合技：磁暴破城炮!!", "⚡💥 Fusion: Mag-Storm Cannon!!"), Color("#FFB703"), 21, 1.35, true)
 	var pts: Array = [pos]
 	var vb_hits := _acquire_enemy_buf()
 	arena.spatial_grid.query_radius(pos, rad, vb_hits)
@@ -464,7 +464,7 @@ func _trigger_fusion_volt_zen(arena: Node, pos: Vector2, dmg_mult: float, area_m
 	AudioSynth.play("onsen", -3.0, 1.2)
 	arena.add_shake(9.0)
 	arena.vfx.play_combo_fx("fusion_volt_zen", pos, Vector2.RIGHT, 1.08)
-	arena.vfx.spawn_text(pos + Vector2(0, -86), "⚡🌸 融合技：雷樱静音穹顶!!", Color("#7CC6FE"), 21, 1.35, true)
+	arena.vfx.spawn_text(pos + Vector2(0, -86), I18n.t("⚡🌸 融合技：雷樱静音穹顶!!", "⚡🌸 Fusion: Thunder-Sakura Dome!!"), Color("#7CC6FE"), 21, 1.35, true)
 	arena.lower_city_db(20.0)
 	arena.player.heal(10.0, arena)
 	# Vaporize enemy projectiles inside the dome (deferred-safe via dead flag)!
@@ -483,7 +483,7 @@ func _trigger_fusion_volt_rush(arena: Node, pos: Vector2, dir: Vector2, dmg_mult
 	AudioSynth.play("fusion_boom", -4.0, 1.24)
 	arena.add_shake(8.5)
 	arena.vfx.play_combo_fx("fusion_volt_rush", pos, dir, 1.05)
-	arena.vfx.spawn_text(pos + Vector2(0, -88), "⚡🔥 融合技：极速雷影连闪!!", Color("#7CC6FE"), 20, 1.3, true)
+	arena.vfx.spawn_text(pos + Vector2(0, -88), I18n.t("⚡🔥 融合技：极速雷影连闪!!", "⚡🔥 Fusion: Volt Phantom Blitz!!"), Color("#7CC6FE"), 20, 1.3, true)
 	# Refund active skill cooldown to supercharge fast Rush tempo!
 	if arena.player != null:
 		arena.player.skill_cooldown = maxf(0.0, arena.player.skill_cooldown - 0.65)
@@ -518,7 +518,7 @@ func _trigger_fusion_blast_zen(arena: Node, pos: Vector2, dmg_mult: float, area_
 	arena.add_shake(11.0)
 	arena.add_hitstop(0.032)
 	arena.vfx.play_combo_fx("fusion_blast_zen", pos, Vector2.RIGHT, 1.08)
-	arena.vfx.spawn_text(pos + Vector2(0, -88), "💥🌸 融合技：莲华震荡破城!!", Color("#FFA552"), 21, 1.35, true)
+	arena.vfx.spawn_text(pos + Vector2(0, -88), I18n.t("💥🌸 融合技：莲华震荡破城!!", "💥🌸 Fusion: Lotus Siege Quake!!"), Color("#FFA552"), 21, 1.35, true)
 	arena.lower_city_db(18.0)
 	arena.player.heal(10.0, arena)
 	# Vaporize nearby enemy projectiles (deferred-safe via dead flag)!
@@ -545,7 +545,7 @@ func _trigger_zen_4pc_domain(arena: Node, pos: Vector2) -> void:
 	var dmg := 44.0 * float(stats["damage"])
 	AudioSynth.play("silence_bonus", -5.0, 1.15)
 	arena.vfx.play_combo_fx("zen_bloom", pos, Vector2.RIGHT, 1.0)
-	arena.vfx.spawn_text(pos + Vector2(0, -78), "🌸 静音觉醒：绝对静音域!", Color("#64C987"), 19, 1.2, true)
+	arena.vfx.spawn_text(pos + Vector2(0, -78), I18n.t("🌸 静音觉醒：绝对静音域!", "🌸 Zen Awaken: Absolute Silence!"), Color("#64C987"), 19, 1.2, true)
 	arena.lower_city_db(15.0)
 	arena.player.heal(8.0, arena)
 	arena.clear_enemy_projectiles_in_radius(pos, rad, Color("#7ED9B8"), false, false)

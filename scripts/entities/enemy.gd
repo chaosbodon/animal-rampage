@@ -204,7 +204,7 @@ func setup(p_type: String, pos: Vector2, difficulty: float, p_elite: bool = fals
 			_action_timer = 1.2
 		"boss_boombox":
 			is_boss = true
-			boss_title = p_boss_title if p_boss_title != "" else "📻 终极广场舞低音炮之王"
+			boss_title = p_boss_title if p_boss_title != "" else I18n.t("📻 终极广场舞低音炮之王", "📻 King Boombox")
 			max_hp = 1900.0 * difficulty
 			move_speed = 136.0 + difficulty * 8.0
 			contact_damage = 24.0 + difficulty * 5.0
@@ -214,7 +214,7 @@ func setup(p_type: String, pos: Vector2, difficulty: float, p_elite: bool = fals
 			_action_timer = 1.4
 		"boss_roller":
 			is_boss = true
-			boss_title = p_boss_title if p_boss_title != "" else "🚜 暴躁压路机工头"
+			boss_title = p_boss_title if p_boss_title != "" else I18n.t("🚜 暴躁压路机工头", "🚜 Steamroller Foreman")
 			max_hp = 1450.0 * difficulty
 			move_speed = 128.0 + difficulty * 7.5
 			contact_damage = 25.0 + difficulty * 5.0
@@ -224,7 +224,7 @@ func setup(p_type: String, pos: Vector2, difficulty: float, p_elite: bool = fals
 			_action_timer = 1.35
 		"boss_crane":
 			is_boss = true
-			boss_title = p_boss_title if p_boss_title != "" else "🏗️ 疯狂塔吊工长"
+			boss_title = p_boss_title if p_boss_title != "" else I18n.t("🏗️ 疯狂塔吊工长", "🏗️ Mad Crane Foreman")
 			max_hp = 1520.0 * difficulty
 			move_speed = 114.0 + difficulty * 7.0
 			contact_damage = 23.0 + difficulty * 4.8
@@ -234,7 +234,7 @@ func setup(p_type: String, pos: Vector2, difficulty: float, p_elite: bool = fals
 			_action_timer = 1.35
 		"boss_subway":
 			is_boss = true
-			boss_title = p_boss_title if p_boss_title != "" else "🚇 早高峰地铁狂飙号"
+			boss_title = p_boss_title if p_boss_title != "" else I18n.t("🚇 早高峰地铁狂飙号", "🚇 Rush-Hour Express Subway")
 			max_hp = 2050.0 * difficulty
 			move_speed = 146.0 + difficulty * 8.5
 			contact_damage = 26.0 + difficulty * 5.2
@@ -424,7 +424,7 @@ func step_enemy(delta: float, target_pos: Vector2, player_hidden: bool, arena: N
 						if arena.has_method("spawn_enemy_floor_hazard"):
 							arena.spawn_enemy_floor_hazard(
 								target_pos + Vector2(randf_range(-32, 32), randf_range(-32, 32)),
-								74.0, 1.05, contact_damage * 0.95, "🚫 红灯停!", Color("#FF5964")
+								74.0, 1.05, contact_damage * 0.95, I18n.t("🚫 红灯停!", "🚫 Red Light!"), Color("#FF5964")
 							)
 				"drill":
 					_step_drill(delta, dir, dist, spd_mult)
@@ -527,7 +527,7 @@ func _step_boss(delta: float, target_pos: Vector2, dir: Vector2, dist: float, sp
 					var offset_v := Vector2.ZERO if i == 0 else Vector2(randf_range(-230, 230), randf_range(-175, 175))
 					if arena.has_method("spawn_enemy_floor_hazard"):
 						arena.spawn_enemy_floor_hazard(
-							target_pos + offset_v, 88.0 if boss_phase2 else 84.0, 0.92 if boss_phase2 else 1.0, contact_damage * 1.2, "咚! 重低音", Color("#FF5964")
+							target_pos + offset_v, 88.0 if boss_phase2 else 84.0, 0.92 if boss_phase2 else 1.0, contact_damage * 1.2, I18n.t("咚! 重低音", "BOOM! Bass"), Color("#FF5964")
 						)
 				_action_timer = 1.85 if boss_phase2 else 2.2
 			2:
@@ -630,7 +630,7 @@ func _step_boss_roller(delta: float, target_pos: Vector2, dir: Vector2, dist: fl
 				for i in range(slams):
 					var off := Vector2.ZERO if i == 0 else Vector2(randf_range(-210, 210), randf_range(-170, 170))
 					if arena.has_method("spawn_enemy_floor_hazard"):
-						arena.spawn_enemy_floor_hazard(target_pos + off, 92.0, 0.92, contact_damage * 1.25, "🚜 压路重击!", Color("#FFB703"))
+						arena.spawn_enemy_floor_hazard(target_pos + off, 92.0, 0.92, contact_damage * 1.25, I18n.t("🚜 压路重击!", "🚜 Roller Slam!"), Color("#FFB703"))
 				_action_timer = 1.75 if boss_phase2 else 2.1
 			2:
 				if arena.has_method("summon_boss_minions"):
@@ -697,7 +697,7 @@ func _step_boss_crane(delta: float, target_pos: Vector2, dir: Vector2, dist: flo
 				for k in range(-half_k, half_k + 1):
 					var hp_pos := target_pos + perp * float(k) * 76.0
 					if arena.has_method("spawn_enemy_floor_hazard"):
-						arena.spawn_enemy_floor_hazard(hp_pos, 88.0, 0.95, contact_damage * 1.15, "🏗️ 吊钩坠落!", Color("#FFB703"))
+						arena.spawn_enemy_floor_hazard(hp_pos, 88.0, 0.95, contact_damage * 1.15, I18n.t("🏗️ 吊钩坠落!", "🏗️ Hook Drop!"), Color("#FFB703"))
 				_action_timer = 1.70 if boss_phase2 else 2.05
 			2:
 				# Summon Construction Crew + Escorts!
@@ -720,7 +720,7 @@ func _step_boss_crane(delta: float, target_pos: Vector2, dir: Vector2, dist: flo
 				for k in range(3):
 					var off := Vector2.ZERO if k == 0 else Vector2(randf_range(-190, 190), randf_range(-150, 150))
 					if arena.has_method("spawn_enemy_floor_hazard"):
-						arena.spawn_enemy_floor_hazard(target_pos + off, 96.0, 0.88 + float(k) * 0.16, contact_damage * 1.25, "🏗️ 塔吊重锤!", Color("#FF5964"))
+						arena.spawn_enemy_floor_hazard(target_pos + off, 96.0, 0.88 + float(k) * 0.16, contact_damage * 1.25, I18n.t("🏗️ 塔吊重锤!", "🏗️ Crane Smash!"), Color("#FF5964"))
 				AudioSynth.play("boss_phase2", -5.0, 1.12)
 				_action_timer = 1.75
 
@@ -776,7 +776,7 @@ func _step_boss_subway(delta: float, target_pos: Vector2, dir: Vector2, dist: fl
 				for k in range(-2, 3):
 					var hp_pos := target_pos + perp * float(k) * 86.0
 					if arena.has_method("spawn_enemy_floor_hazard"):
-						arena.spawn_enemy_floor_hazard(hp_pos, 72.0, 0.96, contact_damage * 1.15, "🚇 列车进站!", Color("#FF5964"))
+						arena.spawn_enemy_floor_hazard(hp_pos, 72.0, 0.96, contact_damage * 1.15, I18n.t("🚇 列车进站!", "🚇 Express Train!"), Color("#FF5964"))
 				_action_timer = 1.75 if boss_phase2 else 2.05
 			2:
 				# Rush-Hour Whistle Radial Volley + Minions!

@@ -516,11 +516,11 @@ func draw_world_pass(canvas: CanvasItem, arena: BattleArena, cull_rect: Rect2) -
 					var vmod := Color.WHITE if pr.uses_left > 0 else Color(0.84, 0.84, 0.84, 0.92)
 					b.add_quad(pr.position + Vector2(0, -10.0 + vbob), Vector2(118, 92), uv_pr_van, vmod)
 					var inter_k := GameState.get_action_key_label("interact")
-					var vtxt := "🚚 街头补给车! 按 [%s/Y] 逛店(🪙%d)" % [inter_k, GameState.quiet_coins]
+					var vtxt := I18n.t("🚚 街头补给车! 按 [%s/Y] 逛店(🪙%d)", "🚚 Supply Van! [%s/Y] Shop (🪙%d)") % [inter_k, GameState.quiet_coins]
 					if pr.uses_left <= 0:
-						vtxt = "✅ 本幕货架已买空"
+						vtxt = I18n.t("✅ 本幕货架已买空", "✅ Stock Cleared")
 					elif pr.action_cooldown > 0.0:
-						vtxt = "🚚 稍后可再逛 (%.1fs)" % pr.action_cooldown
+						vtxt = I18n.t("🚚 稍后可再逛 (%.1fs)", "🚚 Reopens in %.1fs") % pr.action_cooldown
 					var vsz := _get_cached_text_size(font, vtxt, 12)
 					var vbg := Color("#EEFBF3", 0.96) if pr.uses_left > 0 else Color("#EFEAE4", 0.88)
 					b.add_pill(Rect2(pr.position.x - vsz.x * 0.5 - 12.0, pr.position.y - 78.0, vsz.x + 24.0, 22.0), uv_pill_l, uv_pill_m, uv_pill_r, vbg)
@@ -528,7 +528,7 @@ func draw_world_pass(canvas: CanvasItem, arena: BattleArena, cull_rect: Rect2) -
 				"extraction_gate":
 					var gbob := sin(pr._time * 4.5) * 4.0
 					b.add_quad(pr.position + Vector2(0, -18.0 + gbob), Vector2(132, 132), uv_pr_gate, Color.WHITE)
-					var gtxt := "🌻 阳光大草地出口！冲入获胜！"
+					var gtxt := I18n.t("🌻 阳光大草地出口！冲入获胜！", "🌻 Sunny Meadow Exit! Dash In to Win!")
 					var gsz := _get_cached_text_size(font, gtxt, 13)
 					b.add_pill(Rect2(pr.position.x - gsz.x * 0.5 - 12.0, pr.position.y - 102.0, gsz.x + 24.0, 24.0), uv_pill_l, uv_pill_m, uv_pill_r, Color("#EEFBF3", 0.97))
 					_push_world_text(Vector2(pr.position.x - gsz.x * 0.5, pr.position.y - 85.0), gtxt, Color("#2E8555"), 13)
@@ -537,11 +537,11 @@ func draw_world_pass(canvas: CanvasItem, arena: BattleArena, cull_rect: Rect2) -
 					var smod := Color.WHITE if pr.uses_left > 0 else Color(0.80, 0.78, 0.85, 0.88)
 					b.add_quad(pr.position + Vector2(0, -12.0 + sbob), Vector2(96, 102), uv_pr_shrine, smod)
 					var inter_s := GameState.get_action_key_label("interact")
-					var stxt := "🔮 黑市神龛! 按 [%s/Y] 祈愿契约" % inter_s
+					var stxt := I18n.t("🔮 黑市神龛! 按 [%s/Y] 祈愿契约", "🔮 Street Shrine! [%s/Y] Pact") % inter_s
 					if pr.uses_left <= 0:
-						stxt = "✅ 神龛契约已完成"
+						stxt = I18n.t("✅ 神龛契约已完成", "✅ Shrine Complete")
 					elif pr.action_cooldown > 0.0:
-						stxt = "🔮 稍后可再祈愿 (%.1fs)" % pr.action_cooldown
+						stxt = I18n.t("🔮 稍后可再祈愿 (%.1fs)", "🔮 Ready in %.1fs") % pr.action_cooldown
 					var s_sz := _get_cached_text_size(font, stxt, 12)
 					var sbg := Color("#F7EEFF", 0.96) if pr.uses_left > 0 else Color("#EFEAE4", 0.88)
 					b.add_pill(Rect2(pr.position.x - s_sz.x * 0.5 - 12.0, pr.position.y - 82.0, s_sz.x + 24.0, 22.0), uv_pill_l, uv_pill_m, uv_pill_r, sbg)
@@ -563,10 +563,11 @@ func draw_world_pass(canvas: CanvasItem, arena: BattleArena, cull_rect: Rect2) -
 					var bw := 88.0
 					b.add_rect(Rect2(pr.position.x - bw * 0.5, pr.position.y - 88.0, bw, 10.0), uv_white, Color("#4A3528", 0.88))
 					b.add_rect(Rect2(pr.position.x - bw * 0.5 + 1.5, pr.position.y - 86.5, (bw - 3.0) * hp_ratio, 7.0), uv_white, Color("#7CC6FE") if pr.shield_active else Color("#FF5964"))
-					var tsz := _get_cached_text_size(font, pr.tower_label, 13)
+					var tlbl := I18n.tx(pr.tower_label)
+					var tsz := _get_cached_text_size(font, tlbl, 13)
 					b.add_pill(Rect2(pr.position.x - tsz.x * 0.5 - 12.0, pr.position.y - 117.0, tsz.x + 24.0, 24.0), uv_pill_l, uv_pill_m, uv_pill_r, Color("#FFF2DC", 0.96))
-					_push_world_text(Vector2(pr.position.x - tsz.x * 0.5, pr.position.y - 100.0), pr.tower_label, Color("#D93848"), 13)
-					var sub_txt := "🛡️ 声波护盾(减伤70%) · 撞车 / 降噪≤50dB / 杀护卫破盾!" if pr.shield_active else "💥 护盾已破! 全力拆毁!"
+					_push_world_text(Vector2(pr.position.x - tsz.x * 0.5, pr.position.y - 100.0), tlbl, Color("#D93848"), 13)
+					var sub_txt := I18n.t("🛡️ 声波护盾(减伤70%) · 撞车 / 降噪≤50dB / 杀护卫破盾!", "🛡️ 70% Shield · Kick Vehicle / ≤50dB / Kill Guard!") if pr.shield_active else I18n.t("💥 护盾已破! 全力拆毁!", "💥 Shield Broken! Smash It!")
 					var ssz := _get_cached_text_size(font, sub_txt, 11)
 					var sub_bg := Color("#E6F4FF", 0.95) if pr.shield_active else Color("#FFF3CC", 0.96)
 					var sub_col := Color("#1E6FA8") if pr.shield_active else Color("#D93848")
@@ -691,31 +692,31 @@ func draw_world_pass(canvas: CanvasItem, arena: BattleArena, cull_rect: Rect2) -
 					var aim_b := arena._compute_vehicle_kick_dir(pr)
 					var sn: ArenaProp = aim_b["snapped_tower"]
 					if sn != null:
-						label = "🎯 锁定基站破盾!" if sn.shield_active else "🎯 锁定基站重击!"
+						label = I18n.t("🎯 锁定基站破盾!", "🎯 Aim: Break Shield!") if sn.shield_active else I18n.t("🎯 锁定基站重击!", "🎯 Aim: Smash Tower!")
 						col = Color("#FFD166")
 					else:
-						label = "🚲 踢向基站破盾!" if has_shielded_tower else "🚲 撞飞保龄球!"
+						label = I18n.t("🚲 踢向基站破盾!", "🚲 Kick at Tower!") if has_shielded_tower else I18n.t("🚲 撞飞保龄球!", "🚲 Bike Bowling!")
 						col = UITheme.MINT
 				elif pr.prop_type == "taxi" and not pr.slide_active:
 					var aim_t := arena._compute_vehicle_kick_dir(pr)
 					var sn: ArenaProp = aim_t["snapped_tower"]
 					if sn != null:
-						label = "🎯 锁定基站轰炸破盾!" if sn.shield_active else "🎯 锁定基站轰炸!"
+						label = I18n.t("🎯 锁定基站轰炸破盾!", "🎯 Aim: Taxi Break!") if sn.shield_active else I18n.t("🎯 锁定基站轰炸!", "🎯 Aim: Taxi Blast!")
 						col = Color("#FF9E44")
 					else:
-						label = "🚕 撞向基站破盾!" if has_shielded_tower else "🚕 撞飞小黄车轰炸!"
+						label = I18n.t("🚕 撞向基站破盾!", "🚕 Ram into Tower!") if has_shielded_tower else I18n.t("🚕 撞飞小黄车轰炸!", "🚕 Launch Taxi!")
 						col = UITheme.BUTTER
 				elif pr.prop_type == "cherry_tree" and pr.action_cooldown <= 0.0:
-					label = "🌸 撞树撒樱花魅惑!"
+					label = I18n.t("🌸 撞树撒樱花魅惑!", "🌸 Shake Sakura Charm!")
 					col = UITheme.PINK
 				elif pr.prop_type == "spring" and pr.action_cooldown <= 0.0:
-					label = "🕳️ 踩上起飞震晕!"
+					label = I18n.t("🕳️ 踩上起飞震晕!", "🕳️ Bounce Slam!")
 					col = UITheme.LAVENDER
 				elif pr.prop_type == "boba":
-					label = "🧋 喝奶茶超频!"
+					label = I18n.t("🧋 喝奶茶超频!", "🧋 Boba Overclock!")
 					col = UITheme.PINK
 				elif pr.prop_type == "hydrant":
-					label = "🚒 打爆喷水降噪!"
+					label = I18n.t("🚒 打爆喷水降噪!", "🚒 Burst to Drop dB!")
 					col = UITheme.SKY
 				if label != "":
 					var tsz := _get_cached_text_size(font, label, 13)
@@ -727,7 +728,7 @@ func draw_world_pass(canvas: CanvasItem, arena: BattleArena, cull_rect: Rect2) -
 		var hpos: Vector2 = hz["pos"]
 		if not cull_rect.has_point(hpos):
 			continue
-		var warn_txt := "🚫 禁停警告! 快跑!"
+		var warn_txt := I18n.t("🚫 禁停警告! 快跑!", "🚫 No Parking! Move!")
 		var wsz := _get_cached_text_size(font, warn_txt, 13)
 		var wp := hpos + Vector2(0.0, -float(hz["radius"]) * 0.68 - 10.0)
 		b.add_pill(Rect2(wp.x - wsz.x * 0.5 - 12.0, wp.y - 17.0, wsz.x + 24.0, 24.0), uv_pill_l, uv_pill_m, uv_pill_r, Color("#FF5964", 0.94))

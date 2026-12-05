@@ -217,7 +217,7 @@ func _toggle_aim() -> void:
 	if SaveManager != null:
 		SaveManager.set_setting("default_manual_aim", GameState.manual_aim)
 	var k := GameState.get_action_key_label("toggle_aim")
-	_aim_toggle_btn.text = ("🎯 手动瞄准 [%s]" % k) if GameState.manual_aim else ("🎯 自动瞄准 [%s]" % k)
+	_aim_toggle_btn.text = (I18n.t("🎯 手动瞄准 [%s]", "🎯 Manual Aim [%s]") % k) if GameState.manual_aim else (I18n.t("🎯 自动瞄准 [%s]", "🎯 Auto Aim [%s]") % k)
 	UITheme.style_button(_aim_toggle_btn, UITheme.SKY if GameState.manual_aim else UITheme.MINT, UITheme.TEXT_MAIN, 14)
 
 
@@ -250,7 +250,7 @@ func _build_ui() -> void:
 	main_v.add_child(header_h)
 
 	var back_btn := Button.new()
-	back_btn.text = "← 返回主菜单"
+	back_btn.text = I18n.t("← 返回主菜单", "← Main Menu")
 	UITheme.style_button(back_btn, Color("#FFFDF8", 0.95), UITheme.TEXT_MAIN, 14)
 	back_btn.pressed.connect(func():
 		AudioSynth.play("ui_click")
@@ -260,7 +260,7 @@ func _build_ui() -> void:
 	_back_btn = back_btn
 
 	var title := Label.new()
-	title.text = "🐾 选择你的暴走主角"
+	title.text = I18n.t("🐾 选择你的暴走主角", "🐾 Choose Your Rampage Hero")
 	UITheme.style_display_label(title, 25, UITheme.TEXT_MAIN, 3, Color("#FFFDF8"))
 	header_h.add_child(title)
 
@@ -270,7 +270,7 @@ func _build_ui() -> void:
 
 	var aim_k := GameState.get_action_key_label("toggle_aim")
 	_aim_toggle_btn = Button.new()
-	_aim_toggle_btn.text = ("🎯 手动瞄准 [%s]" % aim_k) if GameState.manual_aim else ("🎯 自动瞄准 [%s]" % aim_k)
+	_aim_toggle_btn.text = (I18n.t("🎯 手动瞄准 [%s]", "🎯 Manual Aim [%s]") % aim_k) if GameState.manual_aim else (I18n.t("🎯 自动瞄准 [%s]", "🎯 Auto Aim [%s]") % aim_k)
 	UITheme.style_button(_aim_toggle_btn, UITheme.SKY if GameState.manual_aim else UITheme.MINT, UITheme.TEXT_MAIN, 14)
 	_aim_toggle_btn.pressed.connect(_toggle_aim)
 	header_h.add_child(_aim_toggle_btn)
@@ -317,14 +317,14 @@ func _build_ui() -> void:
 
 		var cleared_arr: Array = SaveManager.records.get("cleared_animals", []) if SaveManager != null else []
 		var cn := Label.new()
-		cn.text = ("👑 " if (aid in cleared_arr) else "") + String(adata["name"])
+		cn.text = ("👑 " if (aid in cleared_arr) else "") + I18n.tx(String(adata["name"]))
 		cn.clip_text = true
 		cn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cn.add_theme_font_size_override("font_size", 15)
 		cv.add_child(cn)
 
 		var cr := Label.new()
-		cr.text = "✨ " + String(adata["role"])
+		cr.text = "✨ " + I18n.tx(String(adata["role"]))
 		cr.clip_text = true
 		cr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cr.add_theme_font_size_override("font_size", 11)
@@ -332,7 +332,7 @@ func _build_ui() -> void:
 		cv.add_child(cr)
 
 		var cs := Label.new()
-		cs.text = "%s %s" % [adata["skill_icon"], adata["skill_name"]]
+		cs.text = "%s %s" % [adata["skill_icon"], I18n.tx(String(adata["skill_name"]))]
 		cs.clip_text = true
 		cs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cs.add_theme_font_size_override("font_size", 11)
@@ -397,14 +397,14 @@ func _build_ui() -> void:
 	sv.add_child(demo_row)
 
 	var pet_btn := Button.new()
-	pet_btn.text = "💕 摸摸头"
+	pet_btn.text = I18n.t("💕 摸摸头", "💕 Headpat")
 	UITheme.style_button(pet_btn, UITheme.PINK, UITheme.TEXT_MAIN, 14)
 	pet_btn.pressed.connect(func(): _preview.trigger_pet())
 	demo_row.add_child(pet_btn)
 	_pet_btn = pet_btn
 
 	var demo_btn := Button.new()
-	demo_btn.text = "✨ 试放技能特效!"
+	demo_btn.text = I18n.t("✨ 试放技能特效!", "✨ Demo Skill!")
 	UITheme.style_button(demo_btn, UITheme.SKY, UITheme.TEXT_MAIN, 14)
 	demo_btn.pressed.connect(func(): _preview.trigger_skill_demo())
 	demo_row.add_child(demo_btn)
@@ -425,7 +425,7 @@ func _build_ui() -> void:
 		var sbb := Button.new()
 		sbb.custom_minimum_size = Vector2(44, 28)
 		sbb.text = String(bd["icon"])
-		sbb.tooltip_text = "%s (%s)" % [bd["name"], bd["role"]]
+		sbb.tooltip_text = "%s (%s)" % [I18n.tx(bd["name"]), I18n.tx(bd["role"])]
 		sbb.pressed.connect(_select_starter_buddy.bind(bid))
 		_starter_buddy_btns[bid] = sbb
 		sb_row.add_child(sbb)
@@ -446,7 +446,7 @@ func _build_ui() -> void:
 	body_h.add_child(detail_panel)
 
 	var dv := VBoxContainer.new()
-	dv.add_theme_constant_override("separation", 5)
+	dv.add_theme_constant_override("separation", 4 if I18n.is_en() else 5)
 	detail_panel.add_child(dv)
 
 	# Visual Attribute Rating Grid
@@ -456,7 +456,12 @@ func _build_ui() -> void:
 	rat_grid.add_theme_constant_override("v_separation", 5)
 	dv.add_child(rat_grid)
 
-	for pair in [["hp", "❤️ 软糯耐打", UITheme.PINK], ["spd", "🐾 脚底抹油", UITheme.MINT], ["pwr", "💥 暴走火力", UITheme.BUTTER], ["ctl", "🌀 控场互动", UITheme.SKY]]:
+	for pair in [
+		["hp", I18n.t("❤️ 软糯耐打", "❤️ Health"), UITheme.PINK],
+		["spd", I18n.t("🐾 脚底抹油", "🐾 Speed"), UITheme.MINT],
+		["pwr", I18n.t("💥 暴走火力", "💥 Power"), UITheme.BUTTER],
+		["ctl", I18n.t("🌀 控场互动", "🌀 Control"), UITheme.SKY],
+	]:
 		var rh := HBoxContainer.new()
 		rh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rh.add_theme_constant_override("separation", 8)
@@ -497,7 +502,7 @@ func _build_ui() -> void:
 	_weapon_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_weapon_label.custom_minimum_size = Vector2(360, 0)
 	_weapon_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_weapon_label.add_theme_font_size_override("font_size", 13)
+	_weapon_label.add_theme_font_size_override("font_size", 12 if I18n.is_en() else 13)
 	_weapon_label.add_theme_color_override("font_color", UITheme.OUTLINE)
 	dv.add_child(_weapon_label)
 
@@ -520,7 +525,7 @@ func _build_ui() -> void:
 		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mb.custom_minimum_size = Vector2(0, 34)
 		mb.clip_text = true
-		mb.text = "%s %s (%s)" % [md["icon"], md["name"], md["tag"]]
+		mb.text = "%s %s (%s)" % [md["icon"], I18n.tx(md["name"]), I18n.tx(md["tag"])]
 		mb.add_theme_font_size_override("font_size", 13)
 		mb.pressed.connect(_select_mode.bind(mid, true))
 		_mode_btns[mid] = mb
@@ -569,7 +574,7 @@ func _build_ui() -> void:
 
 	var launch_btn := Button.new()
 	launch_btn.custom_minimum_size = Vector2(0, 42)
-	launch_btn.text = "🚀 [Enter] 就选它！出发毛绒大暴走！"
+	launch_btn.text = I18n.t("🚀 [Enter] 就选它！出发毛绒大暴走！", "🚀 [Enter] Let's Go! Start Animal Rampage!")
 	launch_btn.add_theme_font_size_override("font_size", 19)
 	UITheme.style_button(launch_btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 18)
 	launch_btn.pressed.connect(func():
@@ -592,7 +597,7 @@ func _make_skill_box(parent: VBoxContainer, bg: Color, border: Color) -> Label:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.custom_minimum_size = Vector2(420, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_font_size_override("font_size", 11 if I18n.is_en() else 13)
 	pc.add_child(lbl)
 	return lbl
 
@@ -736,9 +741,9 @@ func _select_animal(aid: String, play_sound: bool = true) -> void:
 	var bs: Dictionary = a["base_stats"]
 	var rats: Dictionary = a["ratings"]
 
-	_name_label.text = a["name"]
-	_role_label.text = "✨ 流派特色：%s" % a["role"]
-	_weapon_label.text = "⚔️ 本体招牌普攻 · %s：%s" % [a["primary_name"], a["primary_desc"]]
+	_name_label.text = I18n.tx(a["name"])
+	_role_label.text = I18n.t("✨ 流派特色：%s", "✨ Style: %s") % I18n.tx(a["role"])
+	_weapon_label.text = I18n.t("⚔️ 本体招牌普攻 · %s：%s", "⚔️ Primary · %s: %s") % [I18n.tx(a["primary_name"]), I18n.tx(a["primary_desc"])]
 	for rk in _rating_bars.keys():
 		var pb: ProgressBar = _rating_bars[rk]
 		var tgt := float(rats.get(rk, 3))
@@ -751,11 +756,17 @@ func _select_animal(aid: String, play_sound: bool = true) -> void:
 	var cd_mult := float(bs["skill_cd_mult"])
 	if SaveManager != null:
 		cd_mult = clampf(cd_mult + float(SaveManager.get_meta_bonuses(aid).get("skill_cd_mult", 0.0)), 0.48, 1.3)
-	_skill_label.text = "%s [%s] 专属主动技 · %s（冷却 %.1f秒）\n%s" % [
-		a["skill_icon"], GameState.get_action_key_label("active_skill"), a["skill_name"], float(a["skill_cd"]) * cd_mult, a["skill_desc"]
+	_skill_label.text = I18n.t(
+		"%s [%s] 专属主动技 · %s（冷却 %.1f秒）\n%s",
+		"%s [%s] Active Skill · %s (CD %.1fs)\n%s"
+	) % [
+		a["skill_icon"], GameState.get_action_key_label("active_skill"), I18n.tx(a["skill_name"]), float(a["skill_cd"]) * cd_mult, I18n.tx(a["skill_desc"])
 	]
-	_ult_label.text = "%s [%s] 专属暴走大招 · %s\n%s" % [a["ult_icon"], GameState.get_action_key_label("ultimate_skill"), a["ult_name"], a["ult_desc"]]
-	_passive_label.text = "🌟 萌宠专属被动\n%s" % a["passive_desc"]
+	_ult_label.text = I18n.t(
+		"%s [%s] 专属暴走大招 · %s\n%s",
+		"%s [%s] Rampage Ult · %s\n%s"
+	) % [a["ult_icon"], GameState.get_action_key_label("ultimate_skill"), I18n.tx(a["ult_name"]), I18n.tx(a["ult_desc"])]
+	_passive_label.text = I18n.t("🌟 萌宠专属被动\n%s", "🌟 Hero Passive\n%s") % I18n.tx(a["passive_desc"])
 	selected_loadout = SaveManager.get_hero_loadout(aid) if SaveManager != null else "default"
 	if not _starter_buddy_manual:
 		selected_starter_buddy = _default_buddy_for_hero(aid)
@@ -790,11 +801,11 @@ func _refresh_loadout_ui() -> void:
 		var active: bool = (selected_loadout == String(lid))
 		if lid == "alt" and not unlocked:
 			btn.disabled = true
-			btn.text = "🔒 %s (亲密Lv.2 或 通关解锁)" % String(ld.get("name", "第二流派"))
+			btn.text = I18n.t("🔒 %s (亲密Lv.2 或 通关解锁)", "🔒 %s (Bond Lv.2 or Clear)") % I18n.tx(String(ld.get("name", "第二流派")))
 			UITheme.style_button(btn, Color("#ECE5DC"), UITheme.TEXT_MUTED, 12)
 		else:
 			btn.disabled = false
-			btn.text = "%s %s%s" % [ld.get("icon", "⚔️"), ld.get("name", ""), " ✓" if active else ""]
+			btn.text = "%s %s%s" % [ld.get("icon", "⚔️"), I18n.tx(String(ld.get("name", ""))), " ✓" if active else ""]
 			UITheme.style_button(btn, UITheme.BUTTER if active else Color("#F5ECE0"), UITheme.TEXT_MAIN if active else UITheme.TEXT_MUTED, 12)
 	_wire_focus_neighbors()
 	var alt_btn: Button = _loadout_btns.get("alt", null)
@@ -807,9 +818,9 @@ func _refresh_loadout_ui() -> void:
 	var cur_ld: Dictionary = hmap.get(selected_loadout, hmap.get("default", {}))
 	var a: Dictionary = DataCatalog.ANIMALS[selected_id]
 	if selected_loadout == "alt":
-		_weapon_label.text = "%s %s：%s" % [cur_ld.get("icon", "✨"), cur_ld.get("name", ""), cur_ld.get("desc", "")]
+		_weapon_label.text = "%s %s: %s" % [cur_ld.get("icon", "✨"), I18n.tx(String(cur_ld.get("name", ""))), I18n.tx(String(cur_ld.get("desc", "")))]
 	else:
-		_weapon_label.text = "⚔️ 本体招牌普攻 · %s：%s" % [a["primary_name"], a["primary_desc"]]
+		_weapon_label.text = I18n.t("⚔️ 本体招牌普攻 · %s：%s", "⚔️ Primary · %s: %s") % [I18n.tx(a["primary_name"]), I18n.tx(a["primary_desc"])]
 
 
 func _change_ascension(delta_lv: int) -> void:
@@ -830,9 +841,9 @@ func _refresh_ascension_ui() -> void:
 		return
 	var max_lv := SaveManager.max_ascension_unlocked if SaveManager != null else 0
 	var ad: Dictionary = DataCatalog.ASCENSION_LEVELS[clampi(selected_ascension, 0, DataCatalog.ASCENSION_LEVELS.size() - 1)]
-	_asc_label.text = "%s 喧嚣度 %s (已解锁 Lv.%d)" % [ad["icon"], ad["name"], max_lv]
+	_asc_label.text = I18n.t("%s 喧嚣度 %s (已解锁 Lv.%d)", "%s %s (Max Lv.%d)") % [ad["icon"], I18n.tx(ad["name"]), max_lv]
 	_asc_label.add_theme_color_override("font_color", UITheme.PINK_DARK if selected_ascension >= 3 else UITheme.OUTLINE)
-	_asc_desc_label.text = String(ad["desc"])
+	_asc_desc_label.text = I18n.tx(String(ad["desc"]))
 	_asc_prev_btn.disabled = selected_ascension <= 0
 	_asc_next_btn.disabled = selected_ascension >= max_lv
 	_wire_focus_neighbors()
@@ -855,11 +866,17 @@ func _refresh_bond_ui() -> void:
 	var lv := int(bp["level"])
 	var bonus_extra := maxi(0, lv - 1)
 	if bool(bp["maxed"]):
-		_bond_label.text = "💕 亲密度 Lv.%d (MAX!) · 生命+%d / 攻速+%d%% / 冷却-%d%%" % [lv, bonus_extra * 8, bonus_extra * 4, bonus_extra * 4]
+		_bond_label.text = I18n.t(
+			"💕 亲密度 Lv.%d (MAX!) · 生命+%d / 攻速+%d%% / 冷却-%d%%",
+			"💕 Bond Lv.%d (MAX!) · HP+%d / SPD+%d%% / CD-%d%%"
+		) % [lv, bonus_extra * 8, bonus_extra * 4, bonus_extra * 4]
 		_bond_bar.max_value = 1.0
 		_bond_bar.value = 1.0
 	else:
-		_bond_label.text = "💕 亲密度 Lv.%d (%d/%d) · 摸摸头或出战可提升！" % [lv, int(bp["cur"]), int(bp["need"])]
+		_bond_label.text = I18n.t(
+			"💕 亲密度 Lv.%d (%d/%d) · 摸摸头或出战可提升！",
+			"💕 Bond Lv.%d (%d/%d) · Pet or play runs to level up!"
+		) % [lv, int(bp["cur"]), int(bp["need"])]
 		_bond_bar.max_value = float(bp["need"])
 		_bond_bar.value = float(bp["cur"])
 
@@ -878,7 +895,7 @@ func _select_mode(mid: String, play_sound: bool = true) -> void:
 		else:
 			UITheme.style_button(btn, Color("#F3ECE2"), UITheme.TEXT_MUTED, 12)
 	var cur_md: Dictionary = SaveManager.GAME_MODES.get(mid, SaveManager.GAME_MODES["normal"])
-	_mode_desc_label.text = "%s %s" % [cur_md["icon"], cur_md["desc"]]
+	_mode_desc_label.text = "%s %s" % [cur_md["icon"], I18n.tx(cur_md["desc"])]
 	_wire_focus_neighbors()
 
 
@@ -904,7 +921,7 @@ func _refresh_starter_buddy_ui() -> void:
 		var bd: Dictionary = DataCatalog.BUDDIES[selected_starter_buddy]
 		var ba := String(DataCatalog.BUDDY_ARCHETYPE.get(selected_starter_buddy, ""))
 		var bad: Dictionary = DataCatalog.BD_ARCHETYPES.get(ba, {})
-		_starter_buddy_lbl.text = "🐾 首发小伙伴：%s %s (%s%s)" % [bd["icon"], bd["name"], bad.get("icon", ""), bad.get("short", "")]
+		_starter_buddy_lbl.text = I18n.t("🐾 首发小伙伴：%s %s (%s%s)", "🐾 Starter Buddy: %s %s (%s%s)") % [bd["icon"], I18n.tx(bd["name"]), bad.get("icon", ""), I18n.tx(String(bad.get("short", "")))]
 	for bid in _starter_buddy_btns.keys():
 		var btn: Button = _starter_buddy_btns[bid]
 		var bd: Dictionary = DataCatalog.BUDDIES[bid]
@@ -924,4 +941,4 @@ func _refresh_boon_status_ui() -> void:
 		var cnt := SaveManager.get_run_boon_count(bid)
 		if cnt > 0:
 			parts.append("%s×%d" % [b["icon"], cnt])
-	_boon_status_label.text = ("✨ 已备战祝福：" + " ".join(parts)) if parts.size() > 0 else "✨ 阳光工坊可备战局前祝福"
+	_boon_status_label.text = (I18n.t("✨ 已备战祝福：", "✨ Active Boons: ") + " ".join(parts)) if parts.size() > 0 else I18n.t("✨ 阳光工坊可备战局前祝福", "✨ Prep boons in Sunny Workshop")

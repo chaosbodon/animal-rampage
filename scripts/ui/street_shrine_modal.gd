@@ -154,7 +154,7 @@ func _rebuild_ui() -> void:
 	_content.add_child(hdr)
 
 	var title := Label.new()
-	title.text = "🔮 街头黑市神龛 · 高风险高回报祈愿契约"
+	title.text = I18n.t("🔮 街头黑市神龛 · 高风险高回报祈愿契约", "🔮 Black-Market Shrine · High-Risk Pacts")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", Color("#6B3FA0"))
@@ -172,7 +172,7 @@ func _rebuild_ui() -> void:
 	var sub := Label.new()
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 12)
-	sub.text = "点击或按 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 签订契约 · [ESC/B] 暂不祈愿离开"
+	sub.text = I18n.t("点击或按 [1/2/3] · 方向键/摇杆选择 + [Enter/A] 签订契约 · [ESC/B] 暂不祈愿离开", "Click or [1/2/3] · Arrows/Stick + [Enter/A] to Sign Pact · [ESC/B] to Leave")
 	sub.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	_content.add_child(sub)
 
@@ -257,7 +257,7 @@ func _rebuild_ui() -> void:
 
 		var pick_btn := Button.new()
 		pick_btn.custom_minimum_size = Vector2(0, 42)
-		pick_btn.text = "[%d] 签订契约!" % (idx + 1)
+		pick_btn.text = I18n.t("[%d] 签订契约!", "[%d] Sign Pact!") % (idx + 1)
 		UITheme.style_button(pick_btn, col, UITheme.TEXT_MAIN, 14)
 		pick_btn.pressed.connect(func(): _on_option_pressed(off))
 		cv.add_child(pick_btn)
@@ -269,7 +269,7 @@ func _rebuild_ui() -> void:
 
 	var leave_btn := Button.new()
 	leave_btn.custom_minimum_size = Vector2(280, 42)
-	leave_btn.text = "🚶 暂不祈愿，离开神龛 [ESC/B]"
+	leave_btn.text = I18n.t("🚶 暂不祈愿，离开神龛 [ESC/B]", "🚶 Leave Shrine Safely [ESC/B]")
 	UITheme.style_button(leave_btn, Color("#ECE5DC"), UITheme.TEXT_MAIN, 14)
 	leave_btn.pressed.connect(_on_leave_pressed)
 	bot.add_child(leave_btn)

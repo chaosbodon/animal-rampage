@@ -10,3 +10,8 @@ SIL Open Font License 1.1 — Bundled Commercial-Free Game Fonts
    Font: Smiley Sans (得意黑 v2.0.1 — Atelier Anchor)
    License: SIL Open Font License (OFL) Version 1.1
    Source: https://github.com/atelier-anchor/smiley-sans
+
+3. Bundled Color Emoji Font (assets/fonts/emoji_font.ttf)
+   Font: Twemoji Mozilla COLRv0 v0.7.0 (Mozilla / Twemoji)
+   License: CC-BY 4.0 (Artwork) / Apache 2.0 & MIT (Font packaging)
+   Source: https://github.com/mozilla/twemoji-colr

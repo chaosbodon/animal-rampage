@@ -202,7 +202,7 @@ func _ready() -> void:
 
 	var adata := GameState.get_animal_data()
 	var quips: Array = adata["battle_quips"]
-	spawn_quip(player.position + Vector2(0, -58), String(quips[randi() % quips.size()]))
+	spawn_quip(player.position + Vector2(0, -58), I18n.tx(String(quips[randi() % quips.size()])))
 
 	AudioSynth.settings_changed.connect(_sync_audio_buttons)
 	if SaveManager != null:
@@ -333,7 +333,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var next_mm := not bool(SaveManager.get_setting("show_minimap", true))
 			SaveManager.set_setting("show_minimap", next_mm)
 			AudioSynth.play("ui_click", -7.0, 1.15 if next_mm else 0.9)
-			vfx.spawn_text(player.position + Vector2(0, -64), "🗺️ 战术小地图：开启" if next_mm else "🗺️ 战术小地图：隐藏", Color("#7CC6FE"), 16, 0.9, true)
+			vfx.spawn_text(player.position + Vector2(0, -64), I18n.t("🗺️ 战术小地图：开启", "🗺️ Minimap: On") if next_mm else I18n.t("🗺️ 战术小地图：隐藏", "🗺️ Minimap: Hidden"), Color("#7CC6FE"), 16, 0.9, true)
 		get_viewport().set_input_as_handled()
 
 
@@ -411,7 +411,7 @@ func _process(raw_delta: float) -> void:
 	if new_b != _current_spatial_biome:
 		_current_spatial_biome = new_b
 		vfx.spawn_breeze_leaves(player.position, 16)
-		vfx.spawn_text(player.position + Vector2(0, -72), "🗺️ 进入：%s" % BalanceConfig.get_biome_name(new_b), Color("#4FB894"), 20, 1.5, true)
+		vfx.spawn_text(player.position + Vector2(0, -72), I18n.t("🗺️ 进入：%s", "🗺️ Entering: %s") % BalanceConfig.get_biome_name(new_b), Color("#4FB894"), 20, 1.5, true)
 
 	# Combo decay
 	if _combo_timer > 0.0:
@@ -448,7 +448,7 @@ func _process(raw_delta: float) -> void:
 			AudioSynth.play("victory", -4.0, 1.08)
 			vfx.spawn_ring(player.position, 24.0, 340.0, Color("#C5A3FF"), 10.0, 0.72, true, true)
 			vfx.spawn_breeze_leaves(player.position, 24)
-			vfx.spawn_text(player.position + Vector2(0, -86), "♾️ 无尽暴走 第 %d 轮开启!! 全员强化 + 觉醒宝箱!" % (GameState.endless_loops + 1), Color("#C5A3FF"), 22, 2.2, true)
+			vfx.spawn_text(player.position + Vector2(0, -86), I18n.t("♾️ 无尽暴走 第 %d 轮开启!! 全员强化 + 觉醒宝箱!", "♾️ Endless Loop %d Begins!! Squad Buffed + Chest!") % (GameState.endless_loops + 1), Color("#C5A3FF"), 22, 2.2, true)
 			_spawn_pickup("chest", player.position + Vector2(45, 0), 0, 18.0, 0.0)
 			_spawn_pickup("magnet", player.position + Vector2(-45, 0), 0, 0.0, 0.0)
 			_spawn_noise_tower_ahead()
@@ -515,14 +515,14 @@ func _process(raw_delta: float) -> void:
 	if player.stationary_time >= BalanceConfig.AFK_WARN_SECONDS and _afk_strike_cd <= 0.0 and not _boss_spawned:
 		_afk_strike_cd = 2.1
 		_afk_hazards.append({"pos": player.position, "timer": 1.05, "max_time": 1.05, "radius": 84.0})
-		vfx.spawn_text(player.position + Vector2(0, -68), "🚨 禁停警告！快跑起来！", Color("#FF5964"), 18, 1.0, true)
+		vfx.spawn_text(player.position + Vector2(0, -68), I18n.t("🚨 禁停警告！快跑起来！", "🚨 No Parking! Keep Moving!"), Color("#FF5964"), 18, 1.0, true)
 	var hi := _afk_hazards.size() - 1
 	while hi >= 0:
 		var hz: Dictionary = _afk_hazards[hi]
 		hz["timer"] = float(hz["timer"]) - delta
 		if float(hz["timer"]) <= 0.0:
 			_afk_hazards.remove_at(hi)
-			trigger_floor_hazard_boom(hz["pos"], float(hz["radius"]), 18.0 + _get_difficulty() * 4.0, "🚫 违停重击!", Color("#FF5964"))
+			trigger_floor_hazard_boom(hz["pos"], float(hz["radius"]), 18.0 + _get_difficulty() * 4.0, I18n.t("🚫 违停重击!", "🚫 Tow Slam!"), Color("#FF5964"))
 			if _run_ended:
 				return
 		hi -= 1
@@ -633,7 +633,7 @@ func _check_and_announce_synergies() -> void:
 				if String(syn["id"]) == sid:
 					AudioSynth.play("merge", -4.0)
 					vfx.spawn_ring(player.position, 24.0, 210.0, syn["color"], 9.0, 0.52, true, true)
-					vfx.spawn_text(player.position + Vector2(0, -78), "✨ 羁绊激活：%s %s！" % [syn["icon"], syn["name"]], syn["color"], 21, 1.8, true)
+					vfx.spawn_text(player.position + Vector2(0, -78), I18n.t("✨ 羁绊激活：%s %s！", "✨ Synergy Active: %s %s!") % [syn["icon"], I18n.tx(syn["name"])], syn["color"], 21, 1.8, true)
 					break
 	if active.size() > 0 and SaveManager != null:
 		SaveManager.try_unlock_achievement("synergy_on")
@@ -673,7 +673,7 @@ func _spawn_extraction_gate_finale() -> void:
 	vfx.spawn_ring(player.position, 24.0, 320.0, Color("#FFD166"), 10.0, 0.75, true, true)
 	vfx.spawn_ring(gate_pos, 24.0, 220.0, Color("#64C987"), 9.0, 0.65, true, true)
 	vfx.spawn_breeze_leaves(player.position, 28)
-	vfx.spawn_text(player.position + Vector2(0, -86), "🌻 终极噪音消灭！冲入前方【阳光大草地传送门】迎接胜利!!", Color("#4FB894"), 22, 2.6, true)
+	vfx.spawn_text(player.position + Vector2(0, -86), I18n.t("🌻 终极噪音消灭！冲入前方【阳光大草地传送门】迎接胜利!!", "🌻 Final Boss Silenced! Dash into the Sunny Meadow Portal to Win!!"), Color("#4FB894"), 22, 2.6, true)
 
 
 func _sync_buddies_from_state() -> void:
@@ -702,7 +702,7 @@ func _sync_buddies_from_state() -> void:
 			if lv > b.level:
 				b.level = lv
 				vfx.spawn_starburst(b.position, 54.0, Color("#FFD166"), 10, 0.35)
-				vfx.spawn_text(b.position + Vector2(0, -34), "★ 觉醒!!" if lv >= GameState.MAX_BUDDY_LEVEL else "Lv.%d!" % lv, Color("#FFB703"), 18, 1.0, true)
+				vfx.spawn_text(b.position + Vector2(0, -34), I18n.t("★ 觉醒!!", "★ AWAKENED!!") if lv >= GameState.MAX_BUDDY_LEVEL else "Lv.%d!" % lv, Color("#FFB703"), 18, 1.0, true)
 		else:
 			var nb := StampedeBuddy.new()
 			nb.setup(bid, lv, _buddies.size(), player.position + Vector2(randf_range(-50, 50), randf_range(-50, 50)))
@@ -736,7 +736,7 @@ func register_combo(pos: Vector2) -> void:
 	if combo_count > 0 and combo_count % 20 == 0:
 		AudioSynth.play("silence_bonus", -6.0, 1.15)
 		vfx.spawn_starburst(pos, 52.0, Color("#FFD166"), 10, 0.3)
-		vfx.spawn_text(player.position + Vector2(0, -68), "🔥 %d 连击狂热!" % combo_count, Color("#FFB703"), 20, 1.1, true)
+		vfx.spawn_text(player.position + Vector2(0, -68), I18n.t("🔥 %d 连击狂热!", "🔥 %d COMBO FEVER!") % combo_count, Color("#FFB703"), 20, 1.1, true)
 		player.add_rage(6.0, 1.0, "combo")
 
 
@@ -777,7 +777,7 @@ func _step_city_db(delta: float) -> void:
 			var pr := _active_towers[pi]
 			if is_instance_valid(pr) and not pr.destroyed and pr.shield_active:
 				if pr.position.distance_squared_to(player.position) <= BalanceConfig.TOWER_QUIET_BREAK_RANGE * BalanceConfig.TOWER_QUIET_BREAK_RANGE:
-					break_tower_shield(pr, "🍃 静音破防！基站护盾过载崩解!!", false)
+					break_tower_shield(pr, I18n.t("🍃 静音破防！基站护盾过载崩解!!", "🍃 Quiet Break! Tower Shield Overloaded!!"), false)
 		if _silence_reward_cd <= 0.0 and GameState.elapsed_time >= 8.0:
 			_silence_reward_cd = BalanceConfig.SILENCE_REWARD_COOLDOWN
 			GameState.silence_bonuses += 1
@@ -787,11 +787,11 @@ func _step_city_db(delta: float) -> void:
 			player.heal(14.0 * float(stats["silence_bonus"]), self)
 			if GameState.has_synergy("zen_spa"):
 				player.boba_buff_timer = maxf(player.boba_buff_timer, 5.0)
-				vfx.spawn_text(player.position + Vector2(0, -96), "🍃 禅意养身羁绊！5秒全速超频!", Color("#64C987"), 18, 1.35, true)
+				vfx.spawn_text(player.position + Vector2(0, -96), I18n.t("🍃 禅意养身羁绊！5秒全速超频!", "🍃 Zen Synergy! 5s Full Overdrive!"), Color("#64C987"), 18, 1.35, true)
 			AudioSynth.play("silence_bonus", -5.0)
 			vfx.spawn_breeze_leaves(player.position, 16)
 			vfx.spawn_ring(player.position, 22.0, 200.0, Color("#7ED9B8"), 6.0, 0.50)
-			vfx.spawn_text(player.position + Vector2(0, -72), "🍃 静音破防！清风回血 + 经验大泡泡!", Color("#4FB894"), 19, 1.35, true)
+			vfx.spawn_text(player.position + Vector2(0, -72), I18n.t("🍃 静音破防！清风回血 + 经验大泡泡!", "🍃 Quiet Break! Breeze Heal + Giant XP!"), Color("#4FB894"), 19, 1.35, true)
 			_spawn_pickup("big_bubble", player.position + Vector2(randf_range(-60, 60), randf_range(-60, 60)), 0, 14.0, 0.0)
 			build_engine.on_silence_triggered(self, player.position)
 
@@ -829,8 +829,8 @@ func _on_noise_tower_destroyed(pr: ArenaProp) -> void:
 	vfx.spawn_ring(pr.position, 24.0, 360.0, Color("#FF7AA2"), 12.0, 0.58, true, true)
 	vfx.spawn_pop_cloud(pr.position, Color("#FFD166"), 22)
 	var loop_cnt := ((GameState.towers_smashed - 1) % GameState.TARGET_TOWERS) + 1
-	var t_tag := ("(本轮 %d/%d)" % [loop_cnt, GameState.TARGET_TOWERS]) if GameState.game_mode == "endless" else ("(%d/%d)" % [GameState.towers_smashed, GameState.TARGET_TOWERS])
-	vfx.spawn_text(pr.position + Vector2(0, -64), "💥 噪音基站炸毁!! %s" % t_tag, Color("#FFB703"), 23, 1.6, true)
+	var t_tag := (I18n.t("(本轮 %d/%d)", "(Loop %d/%d)") % [loop_cnt, GameState.TARGET_TOWERS]) if GameState.game_mode == "endless" else ("(%d/%d)" % [GameState.towers_smashed, GameState.TARGET_TOWERS])
+	vfx.spawn_text(pr.position + Vector2(0, -64), I18n.t("💥 噪音基站炸毁!! %s", "💥 Noise Tower Smashed!! %s") % t_tag, Color("#FFB703"), 23, 1.6, true)
 	lower_city_db(30.0)
 	player.heal(22.0, self)
 	var stats := GameState.get_stats()
@@ -850,7 +850,7 @@ func _on_noise_tower_destroyed(pr: ArenaProp) -> void:
 		var van_pos := pr.position + Vector2(110.0, -40.0)
 		_spawn_prop("supply_van", van_pos)
 		vfx.spawn_ring(van_pos, 20.0, 150.0, Color("#64C987"), 7.0, 0.50, true)
-		vfx.spawn_text(van_pos + Vector2(0, -82), "🚚 第 1 幕街头补给车抵达！靠近按 [%s/Y] 消耗 🪙静音币大采购！" % GameState.get_action_key_label("interact"), Color("#4FB894"), 20, 2.2, true)
+		vfx.spawn_text(van_pos + Vector2(0, -82), I18n.t("🚚 第 1 幕街头补给车抵达！靠近按 [%s/Y] 消耗 🪙静音币大采购！", "🚚 Act 1 Supply Van Arrived! Press [%s/Y] nearby to spend 🪙 Coins!") % GameState.get_action_key_label("interact"), Color("#4FB894"), 20, 2.2, true)
 	elif loop_cnt == BalanceConfig.TOWERS_PER_ACT * 2:
 		_spawn_mid_boss(pr.position)
 	elif loop_cnt == BalanceConfig.TARGET_TOWERS:
@@ -866,7 +866,7 @@ func _on_noise_tower_destroyed(pr: ArenaProp) -> void:
 		_pre_final_boss_pending = true
 		_pre_final_boss_timer = 18.0
 		vfx.spawn_ring(van_pos, 20.0, 160.0, Color("#64C987"), 7.5, 0.55, true)
-		vfx.spawn_text(van_pos + Vector2(0, -82), "🚚 第 3 幕决战补给车抵达！整备完毕即将迎战终极 Boss！", Color("#4FB894"), 20, 2.4, true)
+		vfx.spawn_text(van_pos + Vector2(0, -82), I18n.t("🚚 第 3 幕决战补给车抵达！整备完毕即将迎战终极 Boss！", "🚚 Act 3 Final Supply Van Arrived! Gear up for the Final Boss!"), Color("#4FB894"), 20, 2.4, true)
 	if GameState.towers_smashed == BalanceConfig.EVO_DRAFT_TOWER_MILESTONE and GameState.get_unowned_evolutions().size() > 0:
 		GameState.pending_evo_drafts += 1
 	_advance_tutorial(2)
@@ -904,7 +904,7 @@ func _trigger_zen_sanctuary_synergy(pos: Vector2) -> void:
 	AudioSynth.play("onsen", -4.0, 1.1)
 	vfx.spawn_vfx_sprite("mandala", pos, 320.0, 0.85, 0.0, 0.9, Color.WHITE, 0.35, 1.25)
 	vfx.spawn_ring(pos, 24.0, 260.0, Color("#64C987"), 8.0, 0.58, true, true)
-	vfx.spawn_text(pos + Vector2(0, -76), "🌸 羁绊发动：莲华静音结界!!", Color("#4FB894"), 20, 1.35, true)
+	vfx.spawn_text(pos + Vector2(0, -76), I18n.t("🌸 羁绊发动：莲华静音结界!!", "🌸 Synergy: Lotus Silence Barrier!!"), Color("#4FB894"), 20, 1.35, true)
 	lower_city_db(16.0)
 	player.heal(10.0, self)
 	clear_enemy_projectiles_in_radius(pos, 320.0, Color("#7ED9B8"), true, false)
@@ -953,7 +953,7 @@ func trigger_full_parade_charge(pos: Vector2, dir: Vector2) -> void:
 	add_shake(7.0)
 	vfx.spawn_vfx_sprite("impact", slam_pos, 250.0, 0.45, dir.angle(), 0.0, Color("#FFE082"), 0.4, 1.2)
 	vfx.spawn_slash(pos, dir.angle(), 165.0, Color("#FFD166"), 1.8, 18.0, player)
-	vfx.spawn_text(pos + Vector2(0, -78), "🔥 满编合体冲锋!! %s" % icons, Color("#FFB703"), 20, 1.2, true)
+	vfx.spawn_text(pos + Vector2(0, -78), I18n.t("🔥 满编合体冲锋!! %s", "🔥 Full-Squad Stampede!! %s") % icons, Color("#FFB703"), 20, 1.2, true)
 	var dmg := 56.0 * float(GameState.get_stats()["damage"]) * (1.25 if has_hog else 1.0)
 	var r := 190.0 * float(GameState.get_stats()["area_mult"])
 	var stun_d := 1.25 if has_hog else 0.85
@@ -1047,13 +1047,13 @@ func _step_open_city_populator(delta: float) -> void:
 				rush_taxi.launch_slide(Vector2(side, 0.0), 820.0, 1.35)
 				rush_taxi.slide_life = 2.45
 				AudioSynth.play("bike_bell", -5.0, 0.72)
-				vfx.spawn_text(player.position + Vector2(0, -76), "🚕 商业街快车道：小黄车疾驰清场!", Color("#FFB703"), 18, 1.3, true)
+				vfx.spawn_text(player.position + Vector2(0, -76), I18n.t("🚕 商业街快车道：小黄车疾驰清场!", "🚕 Boulevard Express: Runaway Taxi!"), Color("#FFB703"), 18, 1.3, true)
 			else:
 				player.cherry_tailwind_timer = maxf(player.cherry_tailwind_timer, 4.0)
 				lower_city_db(12.0)
 				vfx.spawn_breeze_leaves(player.position, 18)
 				vfx.spawn_ring(player.position, 20.0, 180.0, Color("#FFB5C8"), 6.0, 0.45)
-				vfx.spawn_text(player.position + Vector2(0, -76), "🌸 樱花绿道顺风加速！移速↑ 噪音↓", Color("#FF7AA2"), 18, 1.3, true)
+				vfx.spawn_text(player.position + Vector2(0, -76), I18n.t("🌸 樱花绿道顺风加速！移速↑ 噪音↓", "🌸 Sakura Tailwind! Speed↑ Noise↓"), Color("#FF7AA2"), 18, 1.3, true)
 
 	_prop_populate_timer -= delta
 	var need_prop_rebuild := false
@@ -1183,8 +1183,8 @@ func _spawn_mid_boss(origin_pos: Vector2, force_type: String = "") -> void:
 	var bpos := origin_pos + Vector2(cos(a), sin(a)) * 340.0
 	var run_idx: int = int(SaveManager.records.get("runs_played", 0)) if SaveManager != null else 0
 	var mid_type := force_type if force_type != "" else ("boss_crane" if ((run_idx + GameState.endless_loops) % 2 == 1) else "boss_roller")
-	var mid_title := "🏗️ 中段Boss·疯狂塔吊工长" if mid_type == "boss_crane" else "🚜 中段Boss·暴躁压路机工头"
-	var mid_banner := "🏗️ 第2幕守门人【疯狂塔吊工长】旋转吊臂拦路！击败夺取补给车与史诗宝箱！" if mid_type == "boss_crane" else "🚜 第2幕守门人【暴躁压路机工头】轰鸣拦路！击败夺取补给车与史诗宝箱！"
+	var mid_title := I18n.t("🏗️ 中段Boss·疯狂塔吊工长", "🏗️ Mid-Boss · Mad Crane Foreman") if mid_type == "boss_crane" else I18n.t("🚜 中段Boss·暴躁压路机工头", "🚜 Mid-Boss · Steamroller Foreman")
+	var mid_banner := I18n.t("🏗️ 第2幕守门人【疯狂塔吊工长】旋转吊臂拦路！击败夺取补给车与史诗宝箱！", "🏗️ Act 2 Boss [Mad Crane Foreman] blocks the way! Defeat for Chest & Supply Van!") if mid_type == "boss_crane" else I18n.t("🚜 第2幕守门人【暴躁压路机工头】轰鸣拦路！击败夺取补给车与史诗宝箱！", "🚜 Act 2 Boss [Steamroller Foreman] blocks the way! Defeat for Chest & Supply Van!")
 	_mid_boss_ref = _spawn_enemy(mid_type, bpos, _get_difficulty() * 0.92, false, mid_title)
 	_mid_boss_ref.is_mid_boss = true
 	vfx.spawn_ring(bpos, 24.0, 200.0, Color("#FFB703"), 10.0, 0.60, true)
@@ -1214,8 +1214,8 @@ func _spawn_final_boss() -> void:
 		a += PI * 0.5
 		bpos = player.position + Vector2(cos(a), sin(a)) * 460.0
 	var boss_type := "boss_boombox"
-	var boss_name := "📻 终极广场舞低音炮之王"
-	var banner := "📻 终极广场舞低音炮之王拦路！击败它冲出城市!!"
+	var boss_name := I18n.t("📻 终极广场舞低音炮之王", "📻 King Boombox")
+	var banner := I18n.t("📻 终极广场舞低音炮之王拦路！击败它冲出城市!!", "📻 King Boombox blocks the exit! Defeat it to escape!!")
 	if GameState.game_mode == "endless":
 		var rot := ["boss_boombox", "boss_roller", "boss_subway", "boss_crane"]
 		boss_type = String(rot[GameState.endless_loops % rot.size()])
@@ -1224,17 +1224,17 @@ func _spawn_final_boss() -> void:
 		boss_type = "boss_subway" if (run_idx % 2 == 1) else "boss_boombox"
 	match boss_type:
 		"boss_roller":
-			boss_name = "🚜 暴走重装压路机之王"
-			banner = "🚜 暴走重装压路机之王拦路！躲开压路冲锋反击!!"
+			boss_name = I18n.t("🚜 暴走重装压路机之王", "🚜 Heavy Steamroller King")
+			banner = I18n.t("🚜 暴走重装压路机之王拦路！躲开压路冲锋反击!!", "🚜 Heavy Steamroller King arrives! Dodge its charge & counter!!")
 		"boss_crane":
-			boss_name = "🏗️ 终极超频塔吊工长"
-			banner = "🏗️ 终极超频塔吊工长登场！躲开旋转吊臂铆钉与重锤!!"
+			boss_name = I18n.t("🏗️ 终极超频塔吊工长", "🏗️ Overclocked Crane Overlord")
+			banner = I18n.t("🏗️ 终极超频塔吊工长登场！躲开旋转吊臂铆钉与重锤!!", "🏗️ Overclocked Crane Overlord! Dodge spinning rivets & hooks!!")
 		"boss_subway":
-			boss_name = "🚇 早高峰地铁狂飙号"
-			banner = "🚇 早高峰地铁狂飙号极速进站！看清轨道红线侧闪反击!!"
+			boss_name = I18n.t("🚇 早高峰地铁狂飙号", "🚇 Rush-Hour Express Subway")
+			banner = I18n.t("🚇 早高峰地铁狂飙号极速进站！看清轨道红线侧闪反击!!", "🚇 Rush-Hour Express incoming! Sidestep red rails & strike back!!")
 		_:
-			boss_name = "📻 终极广场舞低音炮之王"
-			banner = "📻 终极广场舞低音炮之王拦路！击败它冲出城市!!"
+			boss_name = I18n.t("📻 终极广场舞低音炮之王", "📻 King Boombox")
+			banner = I18n.t("📻 终极广场舞低音炮之王拦路！击败它冲出城市!!", "📻 King Boombox blocks the exit! Defeat it to escape!!")
 	_boss_ref = _spawn_enemy(boss_type, bpos, _get_difficulty(), false, boss_name)
 	vfx.spawn_ring(bpos, 24.0, 220.0, Color("#FF7AA2"), 10.0, 0.65, true)
 	vfx.spawn_starburst(bpos, 92.0, Color("#FFD166"), 14, 0.45)
@@ -1246,20 +1246,20 @@ func _spawn_final_boss() -> void:
 func on_boss_enter_phase2(boss: NoiseEnemy) -> void:
 	if boss == null or not is_instance_valid(boss):
 		return
-	var msg := "🔥 Boss 进入【超频暴走】二阶段!! 弹幕升级!"
+	var msg := I18n.t("🔥 Boss 进入【超频暴走】二阶段!! 弹幕升级!", "🔥 Boss Enters Phase 2 Overclock!! Patterns Upgraded!")
 	match boss.enemy_type:
 		"boss_roller":
-			boss.boss_title = "🔥 狂暴双冲压路机 · 二阶段!!"
-			msg = "🔥 压路机工头开启【狂暴双连压路】二阶段!! 小心连冲!"
+			boss.boss_title = I18n.t("🔥 狂暴双冲压路机 · 二阶段!!", "🔥 Enraged Steamroller · Phase 2!!")
+			msg = I18n.t("🔥 压路机工头开启【狂暴双连压路】二阶段!! 小心连冲!", "🔥 Steamroller Phase 2: Double Charge! Watch out!")
 		"boss_crane":
-			boss.boss_title = "🔥 狂暴双臂塔吊 · 二阶段!!"
-			msg = "🔥 塔吊工长进入【双臂超频旋转】二阶段!! 躲开重锤与弹幕!"
+			boss.boss_title = I18n.t("🔥 狂暴双臂塔吊 · 二阶段!!", "🔥 Twin-Arm Crane · Phase 2!!")
+			msg = I18n.t("🔥 塔吊工长进入【双臂超频旋转】二阶段!! 躲开重锤与弹幕!", "🔥 Crane Foreman Phase 2: Overclocked Spin!")
 		"boss_subway":
-			boss.boss_title = "🔥 晚点超速地铁狂飙号 · 二阶段!!"
-			msg = "🔥 地铁狂飙号进入【早高峰超速暴走】二阶段!! 双轨极速穿刺!"
+			boss.boss_title = I18n.t("🔥 晚点超速地铁狂飙号 · 二阶段!!", "🔥 Overdrive Express · Phase 2!!")
+			msg = I18n.t("🔥 地铁狂飙号进入【早高峰超速暴走】二阶段!! 双轨极速穿刺!", "🔥 Express Subway Phase 2: Twin-Rail Blitz!")
 		_:
-			boss.boss_title = "🔥 超频低音炮之王 · 二阶段!!"
-			msg = "🔥 低音炮之王进入【超频重低音】二阶段!! 双螺旋弹幕升级!"
+			boss.boss_title = I18n.t("🔥 超频低音炮之王 · 二阶段!!", "🔥 Overclocked King Boombox · Phase 2!!")
+			msg = I18n.t("🔥 低音炮之王进入【超频重低音】二阶段!! 双螺旋弹幕升级!", "🔥 King Boombox Phase 2: Twin-Spiral Bass Barrage!")
 	AudioSynth.play("boss_phase2", -2.0)
 	add_hitstop(0.06)
 	add_shake(15.0)
@@ -1824,7 +1824,7 @@ func trigger_cat_box_exit_claws(pos: Vector2, dir: Vector2) -> void:
 		player.skill_cooldown *= 0.60
 		player.cat_shadow_buff_timer = 3.0
 		player.momentum = 1.0
-		vfx.spawn_text(pos + Vector2(0, -68), "⚡ 疾影刷新！冷却-40% 暴击↑!", Color("#C5A3FF"), 17, 1.0, true)
+		vfx.spawn_text(pos + Vector2(0, -68), I18n.t("⚡ 疾影刷新！冷却-40% 暴击↑!", "⚡ Shadow Reset! CD -40% Crit↑!"), Color("#C5A3FF"), 17, 1.0, true)
 
 
 func spawn_cat_fish_meteor(center: Vector2) -> void:
@@ -1908,7 +1908,7 @@ func _clear_enemy_projectiles_in_radius(pos: Vector2, r: float) -> int:
 func trigger_capybara_yuzu_ping(pos: Vector2) -> void:
 	AudioSynth.play("bike_bell", -5.0, 0.85)
 	vfx.spawn_ring(pos, 18.0, 200.0, Color("#FFA822"), 6.5, 0.38, true, true)
-	vfx.spawn_text(pos + Vector2(0, -54), "🍊 叮！保持安静", Color("#FFA822"), 18, 0.95, true)
+	vfx.spawn_text(pos + Vector2(0, -54), I18n.t("🍊 叮！保持安静", "🍊 Ding! Quiet please"), Color("#FFA822"), 18, 0.95, true)
 	lower_city_db(14.0)
 	if GameState.has_evolution("evo_capy_zen_mirror"):
 		var clr_p := _clear_enemy_projectiles_in_radius(pos, 260.0)
@@ -1933,7 +1933,7 @@ func trigger_capybara_mega_yuzu_slam(pos: Vector2) -> void:
 	vfx.spawn_ring(pos, 26.0, r, Color("#FFA822"), 12.0, 0.68, true, true)
 	vfx.spawn_ring(pos, 20.0, r * 0.82, Color("#7ED9B8"), 8.0, 0.56, false, true)
 	vfx.spawn_breeze_leaves(pos, 30)
-	vfx.spawn_text(pos + Vector2(0, -70), "🍊 绝对静音曼陀罗波!!", Color("#FFA822"), 23, 1.4, true)
+	vfx.spawn_text(pos + Vector2(0, -70), I18n.t("🍊 绝对静音曼陀罗波!!", "🍊 Giant Yuzu Mandala!!"), Color("#FFA822"), 23, 1.4, true)
 	lower_city_db(45.0)
 
 	clear_enemy_projectiles_in_radius(pos, r, Color("#7ED9B8"), true, true)
@@ -1959,7 +1959,7 @@ func trigger_spring_slam(pos: Vector2) -> void:
 	vfx.spawn_vfx_sprite("hit_flash", pos, 180.0, 0.22, randf() * TAU, 0.0, Color("#C5A3FF"), 0.5, 1.25, true)
 	vfx.spawn_hit_sparks(pos, Vector2.UP, Color("#C5A3FF"), 10, true)
 	vfx.spawn_ring(pos, 18.0, r, Color("#C5A3FF"), 8.0, 0.40, true)
-	vfx.spawn_text(pos + Vector2(0, -48), "咚！落地震飞怪潮！", Color("#C5A3FF"), 18, 0.9)
+	vfx.spawn_text(pos + Vector2(0, -48), I18n.t("咚！落地震飞怪潮！", "SLAM! Shockwave Stun!"), Color("#C5A3FF"), 18, 0.9)
 	var dmg := 44.0 * float(GameState.get_stats()["damage"])
 	var sp_hits := _acquire_enemy_buf()
 	spatial_grid.query_radius(pos, r, sp_hits)
@@ -1971,7 +1971,7 @@ func trigger_spring_slam(pos: Vector2) -> void:
 
 func trigger_scooter_honk(pos: Vector2) -> void:
 	vfx.spawn_ring(pos, 10.0, 58.0, Color("#FFD166"), 3.5, 0.28)
-	vfx.spawn_text(pos + Vector2(0, -34), "哔哔!", Color("#FFD166"), 14, 0.55)
+	vfx.spawn_text(pos + Vector2(0, -34), I18n.t("哔哔!", "BEEP!"), Color("#FFD166"), 14, 0.55)
 	raise_city_db(2.2)
 
 
@@ -2058,7 +2058,7 @@ func _damage_enemy(e: NoiseEnemy, dmg: float, kb_dir: Vector2, kb_force: float, 
 			if _shield_hint_cd <= 0.0:
 				_shield_hint_cd = 1.6
 				vfx.spawn_ring(e.position + e.shield_front_dir * e.radius, 10.0, 42.0, Color("#7CC6FE"), 4.0, 0.22)
-				vfx.spawn_text(e.position + Vector2(0, -34), "🛡️ 正面盾挡! 绕背/打晕/撞车破防!", Color("#4FA3E8"), 13, 0.95, true)
+				vfx.spawn_text(e.position + Vector2(0, -34), I18n.t("🛡️ 正面盾挡! 绕背/打晕/撞车破防!", "🛡️ Shielded! Flank / Stun / Kick Bike!"), Color("#4FA3E8"), 13, 0.95, true)
 	if e.has_status("shock"):
 		var ov_rk := GameState.get_upgrade_rank("bd_volt_overload")
 		if ov_rk > 0:
@@ -2084,7 +2084,7 @@ func _damage_enemy(e: NoiseEnemy, dmg: float, kb_dir: Vector2, kb_force: float, 
 			add_cam_kick(spark_dir * (4.5 if is_finisher else 2.5))
 		if show_nums:
 			if randf() < 0.32:
-				var word: String = DataCatalog.COMIC_CRIT_WORDS[randi() % DataCatalog.COMIC_CRIT_WORDS.size()]
+				var word: String = I18n.tx(DataCatalog.COMIC_CRIT_WORDS[randi() % DataCatalog.COMIC_CRIT_WORDS.size()])
 				vfx.spawn_text(e.position + Vector2(0, -30), "%s %d" % [word, int(round(final_dmg))], Color("#FFD166"), 21, 0.64)
 			else:
 				vfx.spawn_text(e.position + Vector2(0, -28), "%d!" % int(round(final_dmg)), Color("#FFB703"), 20, 0.54)
@@ -2099,7 +2099,7 @@ func _damage_enemy(e: NoiseEnemy, dmg: float, kb_dir: Vector2, kb_force: float, 
 			vfx.spawn_hit_sparks(e.position, spark_dir, Color("#FFF3CC") if not is_finisher else Color("#FF9E5E"), 4 if not is_finisher else 6, is_finisher)
 		if show_nums:
 			if randf() < 0.14:
-				var word: String = DataCatalog.COMIC_HIT_WORDS[randi() % DataCatalog.COMIC_HIT_WORDS.size()]
+				var word: String = I18n.tx(DataCatalog.COMIC_HIT_WORDS[randi() % DataCatalog.COMIC_HIT_WORDS.size()])
 				vfx.spawn_text(e.position + Vector2(0, -24), word, Color("#FFFDF8"), 16, 0.44)
 			elif randf() < 0.55:
 				vfx.spawn_text(e.position + Vector2(0, -22), "%d" % int(round(final_dmg)), Color("#FFFDF8"), 15, 0.38)
@@ -2124,7 +2124,7 @@ func _on_enemy_killed(e: NoiseEnemy, from_ult: bool = false, is_proc: bool = fal
 	if e.guarded_tower != null and is_instance_valid(e.guarded_tower):
 		var gt := e.guarded_tower as ArenaProp
 		if gt != null and not gt.destroyed and gt.prop_type == "noise_tower":
-			break_tower_shield(gt, "👑 击杀护卫！基站声波护盾瓦解!!", false)
+			break_tower_shield(gt, I18n.t("👑 击杀护卫！基站声波护盾瓦解!!", "👑 Guard Defeated! Tower Shield Broken!!"), false)
 	build_engine.on_enemy_killed(self, e, is_proc)
 	AudioSynth.play("enemy_pop", -7.5, randf_range(0.92, 1.15))
 	vfx.spawn_pop_cloud(e.position, Color("#FF9EB5") if (e.is_boss or e.is_elite) else Color("#FFFDF8"), 12 if e.is_boss else (9 if e.is_elite else 6))
@@ -2141,7 +2141,7 @@ func _on_enemy_killed(e: NoiseEnemy, from_ult: bool = false, is_proc: bool = fal
 		if e.is_mid_boss:
 			_mid_boss_ref = null
 			swarm_director.on_boss_ended()
-			var mid_defeat := "🏗️ 中段Boss 疯狂塔吊工长击溃!! 史诗宝箱 + 第2幕补给车抵达!!" if e.enemy_type == "boss_crane" else "🚜 中段Boss 压路机工头击溃!! 史诗宝箱 + 第2幕补给车抵达!!"
+			var mid_defeat := I18n.t("🏗️ 中段Boss 疯狂塔吊工长击溃!! 史诗宝箱 + 第2幕补给车抵达!!", "🏗️ Mad Crane Defeated!! Epic Chest + Act 2 Supply Van!!") if e.enemy_type == "boss_crane" else I18n.t("🚜 中段Boss 压路机工头击溃!! 史诗宝箱 + 第2幕补给车抵达!!", "🚜 Steamroller Defeated!! Epic Chest + Act 2 Supply Van!!")
 			vfx.spawn_text(e.position + Vector2(0, -56), mid_defeat, Color("#FFB703"), 22, 2.2, true)
 			_spawn_pickup("chest", e.position, 0, 20.0, 0.0)
 			_spawn_pickup("magnet", e.position + Vector2(42, 0), 0, 0.0, 0.0)
@@ -2151,13 +2151,13 @@ func _on_enemy_killed(e: NoiseEnemy, from_ult: bool = false, is_proc: bool = fal
 			_spawn_prop("supply_van", van_pos)
 			vfx.spawn_ring(van_pos, 20.0, 155.0, Color("#64C987"), 7.0, 0.50, true)
 			return
-		var defeat_msg := "📻 低音炮之王彻底哑火!!"
+		var defeat_msg := I18n.t("📻 低音炮之王彻底哑火!!", "📻 King Boombox Silenced!!")
 		if e.enemy_type == "boss_roller":
-			defeat_msg = "🚜 暴走压路机彻底熄火!!"
+			defeat_msg = I18n.t("🚜 暴走压路机彻底熄火!!", "🚜 Steamroller Shut Down!!")
 		elif e.enemy_type == "boss_crane":
-			defeat_msg = "🏗️ 疯狂塔吊彻底停机!!"
+			defeat_msg = I18n.t("🏗️ 疯狂塔吊彻底停机!!", "🏗️ Mad Crane Dismantled!!")
 		elif e.enemy_type == "boss_subway":
-			defeat_msg = "🚇 早高峰地铁紧急停运!!"
+			defeat_msg = I18n.t("🚇 早高峰地铁紧急停运!!", "🚇 Express Subway Halted!!")
 		if e == _boss_ref:
 			_boss_ref = null
 		vfx.spawn_text(e.position + Vector2(0, -48), defeat_msg, Color("#FFB703"), 24, 1.5, true)
@@ -2174,14 +2174,14 @@ func _on_enemy_killed(e: NoiseEnemy, from_ult: bool = false, is_proc: bool = fal
 		e.tether_targets.clear()
 		e.tether_gens.clear()
 		vfx.spawn_ring(e.position, 16.0, 175.0, Color("#FF8FAB"), 6.0, 0.35)
-		vfx.spawn_text(e.position + Vector2(0, -34), "🪩 领舞中断! 连线怪群晕眩!", Color("#FF8FAB"), 15, 0.95, true)
+		vfx.spawn_text(e.position + Vector2(0, -34), I18n.t("🪩 领舞中断! 连线怪群晕眩!", "🪩 Lead Disrupted! Tethered Foes Stunned!"), Color("#FF8FAB"), 15, 0.95, true)
 
 	if e.enemy_type == "sprinkler":
 		# Destroying Morning Sprinkler bursts a cooling water splash lowering dB & chilling nearby enemies!
 		lower_city_db(8.0)
 		AudioSynth.play("splash", -5.0, 1.05)
 		vfx.spawn_ring(e.position, 20.0, 210.0, Color("#7CC6FE"), 8.0, 0.45, true)
-		vfx.spawn_text(e.position + Vector2(0, -36), "💦 洒水车爆裂！冰凉水浪 -8 dB!!", Color("#4FA3E8"), 16, 1.0, true)
+		vfx.spawn_text(e.position + Vector2(0, -36), I18n.t("💦 洒水车爆裂！冰凉水浪 -8 dB!!", "💦 Sprinkler Burst! Cool Wave -8 dB!!"), Color("#4FA3E8"), 16, 1.0, true)
 		var splash_targets := _acquire_enemy_buf()
 		spatial_grid.query_radius(e.position, 210.0, splash_targets)
 		for se in splash_targets:
@@ -2199,7 +2199,7 @@ func _on_enemy_killed(e: NoiseEnemy, from_ult: bool = false, is_proc: bool = fal
 		GameState.elites_killed += 1
 		add_hitstop(0.03)
 		vfx.spawn_starburst(e.position, 64.0, Color("#B983FF"), 10, 0.35)
-		vfx.spawn_text(e.position + Vector2(0, -40), "👑 精英击破！掉落大宝藏！", Color("#FFD166"), 19, 1.1, true)
+		vfx.spawn_text(e.position + Vector2(0, -40), I18n.t("👑 精英击破！掉落大宝藏！", "👑 Elite Down! Big Loot Drop!"), Color("#FFD166"), 19, 1.1, true)
 		_spawn_pickup("magnet" if randf() < 0.55 else "chest", e.position, 0, 12.0, 0.0)
 		_spawn_pickup("big_bubble", e.position + Vector2(18, 0), 0, 12.0, 0.0)
 		_spawn_pickup("coin", e.position + Vector2(-18, 6), 8, 0.0, 0.0)
@@ -2301,7 +2301,7 @@ func _hit_prop(pr: ArenaProp, dmg: float, hit_dir: Vector2) -> void:
 	if was_shielded and not broken and _shield_hint_cd <= 0.0:
 		_shield_hint_cd = 1.6
 		vfx.spawn_ring(pr.position, 44.0, 88.0, Color("#7CC6FE"), 4.5, 0.28)
-		vfx.spawn_text(pr.position + Vector2(0, -68), "🛡️ 护盾减伤70%! 撞车 / 降噪≤50dB / 杀护卫破盾!", Color("#4FA3E8"), 14, 1.15, true)
+		vfx.spawn_text(pr.position + Vector2(0, -68), I18n.t("🛡️ 护盾减伤70%! 撞车 / 降噪≤50dB / 杀护卫破盾!", "🛡️ 70% Shield! Kick Vehicle / ≤50dB / Kill Guard!"), Color("#4FA3E8"), 14, 1.15, true)
 	if broken:
 		GameState.props_triggered += 1
 		if GameState.props_triggered >= 15 and SaveManager != null:
@@ -2314,7 +2314,7 @@ func _hit_prop(pr: ArenaProp, dmg: float, hit_dir: Vector2) -> void:
 				AudioSynth.play("enemy_pop", -6.0, 0.85)
 				vfx.spawn_pop_cloud(pr.position, Color("#E8B982"), 12)
 				vfx.spawn_starburst(pr.position, 40.0, Color("#FFD166"), 8, 0.25)
-				vfx.spawn_text(pr.position + Vector2(0, -32), "📦 拆箱爆补给!", Color("#FFD166"), 17, 0.85)
+				vfx.spawn_text(pr.position + Vector2(0, -32), I18n.t("📦 拆箱爆补给!", "📦 Box Loot!"), Color("#FFD166"), 17, 0.85)
 				_spawn_pickup("big_bubble", pr.position, 0, 10.0, 0.0)
 				_spawn_pickup("snack", pr.position + Vector2(14, -6), 0, 0.0, 18.0)
 				_spawn_pickup("coin", pr.position + Vector2(0, 14), 4, 0.0, 0.0)
@@ -2329,7 +2329,7 @@ func _hit_prop(pr: ArenaProp, dmg: float, hit_dir: Vector2) -> void:
 				add_hitstop(0.025)
 				vfx.spawn_ring(pr.position, 18.0, 230.0, Color("#7CC6FE"), 10.0, 0.50, true)
 				vfx.spawn_puddle(pr.position, 155.0, 5.5)
-				vfx.spawn_text(pr.position + Vector2(0, -38), "💦 高压水柱清场降噪!", Color("#4FA3E8"), 19, 1.1, true)
+				vfx.spawn_text(pr.position + Vector2(0, -38), I18n.t("💦 高压水柱清场降噪!", "💦 Hydro Jet! Noise Down!"), Color("#4FA3E8"), 19, 1.1, true)
 				lower_city_db(18.0)
 				player.hydrant_buff_timer = 5.0
 				var stats := GameState.get_stats()
@@ -2398,7 +2398,7 @@ func _launch_vehicle_prop(pr: ArenaProp, dir: Vector2, force_mult: float) -> voi
 	pr.launch_slide(dir, spd * minf(1.35, force_mult), force_mult * shiba_bonus * float(stats["prop_damage"]))
 	AudioSynth.play("bike_bell", -4.0, 0.78 if pr.prop_type == "taxi" else 1.0)
 	vfx.spawn_starburst(pr.position, 50.0, Color("#FFD166") if pr.prop_type == "taxi" else Color("#7ED9B8"), 8, 0.25)
-	var label := "🚕 小黄车横扫街道!!" if pr.prop_type == "taxi" else "🚲 共享单车保龄球!!"
+	var label := I18n.t("🚕 小黄车横扫街道!!", "🚕 Taxi Bowling Strike!!") if pr.prop_type == "taxi" else I18n.t("🚲 共享单车保龄球!!", "🚲 Bike Bowling Strike!!")
 	vfx.spawn_text(pr.position + Vector2(0, -38), label, Color("#FFB703") if pr.prop_type == "taxi" else Color("#4FB894"), 19, 1.0)
 	add_shake(6.0)
 	# Demo-Crew Synergy: Kicking a Bike or Taxi calls a bonus Carrot Airstrike right along its path!
@@ -2407,7 +2407,7 @@ func _launch_vehicle_prop(pr: ArenaProp, dir: Vector2, force_mult: float) -> voi
 		var drop_p := pr.position + dir.normalized() * 165.0
 		var cproj := _acquire_projectile()
 		cproj.setup_sky_drop("carrot_bomb", drop_p, c_dmg, 108.0 * float(stats["area_mult"]))
-		vfx.spawn_text(pr.position + Vector2(0, -64), "💥 拆迁羁绊：胡萝卜连锁空袭!", Color("#FF8C42"), 16, 0.9, true)
+		vfx.spawn_text(pr.position + Vector2(0, -64), I18n.t("💥 拆迁羁绊：胡萝卜连锁空袭!", "💥 Synergy: Carrot Airstrike!"), Color("#FF8C42"), 16, 0.9, true)
 
 
 func _trigger_cherry_tree(pr: ArenaProp) -> void:
@@ -2420,7 +2420,7 @@ func _trigger_cherry_tree(pr: ArenaProp) -> void:
 	vfx.spawn_ring(pr.position, 24.0, 280.0, Color("#FFB5C8"), 8.0, 0.55, true)
 	vfx.spawn_hearts(pr.position, 10)
 	vfx.spawn_breeze_leaves(pr.position, 22)
-	vfx.spawn_text(pr.position + Vector2(0, -54), "🌸 樱花花瓣雨！魅惑降噪!", Color("#FF7AA2"), 19, 1.2, true)
+	vfx.spawn_text(pr.position + Vector2(0, -54), I18n.t("🌸 樱花花瓣雨！魅惑降噪!", "🌸 Sakura Petals! Charm & Quiet!"), Color("#FF7AA2"), 19, 1.2, true)
 	lower_city_db(24.0)
 	var dmg := 36.0 * float(GameState.get_stats()["damage"])
 	var ch_hits := _acquire_enemy_buf()
@@ -2481,7 +2481,7 @@ func _try_interact_nearby() -> bool:
 		# Humane UX: Auto-collect all nearby ground coins (450px) BEFORE opening shop so player never loses fresh drops!
 		var auto_coins := _collect_nearby_coins_for_shop(pr.position, 450.0)
 		if auto_coins > 0:
-			vfx.spawn_text(player.position + Vector2(0, -56), "🧲 自动收拢附近 +%d 🪙 静音币!" % auto_coins, Color("#FFD166"), 16, 1.0, true)
+			vfx.spawn_text(player.position + Vector2(0, -56), I18n.t("🧲 自动收拢附近 +%d 🪙 静音币!", "🧲 Auto-collected +%d 🪙 Coins!") % auto_coins, Color("#FFD166"), 16, 1.0, true)
 		_active_shop_van = pr
 		var preserve_inv := (_opened_shop_van_id == pr.get_instance_id())
 		_opened_shop_van_id = pr.get_instance_id()
@@ -2522,7 +2522,7 @@ func _step_props(delta: float) -> void:
 						AudioSynth.play("heal", -4.0)
 						vfx.spawn_pop_cloud(pr.position, Color("#FF8FAB"), 14)
 						vfx.spawn_ring(player.position, 18.0, 110.0, Color("#FF8FAB"), 5.5, 0.36)
-						vfx.spawn_text(pr.position + Vector2(0, -40), "🧋 全糖超频 + 回血!", Color("#FF8FAB"), 19, 1.0, true)
+						vfx.spawn_text(pr.position + Vector2(0, -40), I18n.t("🧋 全糖超频 + 回血!", "🧋 Boba Overclock + Heal!"), Color("#FF8FAB"), 19, 1.0, true)
 				"spring":
 					if pr.action_cooldown <= 0.0 and player.spring_air_timer <= 0.0 and dist_p <= player.radius + pr.radius:
 						pr.action_cooldown = 1.6
@@ -2568,7 +2568,7 @@ func _step_props(delta: float) -> void:
 							pr.slide_hit_ids[other_pr.get_instance_id()] = true
 							if other_pr.prop_type == "noise_tower":
 								if other_pr.shield_active:
-									var vtag := "🚕 小黄车轰炸破盾!!" if pr.prop_type == "taxi" else "🚲 单车保龄球撞碎护盾!!"
+									var vtag := I18n.t("🚕 小黄车轰炸破盾!!", "🚕 Taxi Shield Shatter!!") if pr.prop_type == "taxi" else I18n.t("🚲 单车保龄球撞碎护盾!!", "🚲 Bike Shield Shatter!!")
 									break_tower_shield(other_pr, vtag, true)
 								else:
 									_hit_prop(other_pr, 165.0 * float(stats["prop_damage"]), pr.slide_velocity.normalized())
@@ -2632,7 +2632,7 @@ func _step_props(delta: float) -> void:
 						vfx.spawn_starburst(pr.position, 110.0, Color("#FFD166"), 14, 0.55)
 						vfx.spawn_ring(player.position, 24.0, 340.0, Color("#64C987"), 10.0, 0.75, true, true)
 						vfx.spawn_breeze_leaves(player.position, 28)
-						vfx.spawn_text(pr.position + Vector2(0, -76), "🌻 冲出喧嚣！欢迎来到阳光大草地!!", Color("#4FB894"), 24, 1.6, true)
+						vfx.spawn_text(pr.position + Vector2(0, -76), I18n.t("🌻 冲出喧嚣！欢迎来到阳光大草地!!", "🌻 Escaped the Noise! Welcome to the Sunny Meadow!!"), Color("#4FB894"), 24, 1.6, true)
 						break
 				"planter":
 					# Navigable street cover: push player here; enemy separation runs after _step_enemies()!
@@ -2750,7 +2750,7 @@ func _step_enemies(delta: float) -> void:
 			e._action_timer = maxf(e._action_timer, 0.85)
 			d2_player = e.position.distance_squared_to(ppos)
 			vfx.spawn_ring(e.position, 24.0, 145.0, Color("#FFB703"), 7.0, 0.40, true)
-			vfx.spawn_text(ppos + Vector2(0, -78), "🚜 Boss 加速包抄拦截!!", Color("#FFB703"), 18, 1.3, true)
+			vfx.spawn_text(ppos + Vector2(0, -78), I18n.t("🚜 Boss 加速包抄拦截!!", "🚜 Boss Flanking Charge!!"), Color("#FFB703"), 18, 1.3, true)
 
 		e.step_enemy(delta, ppos, hidden, self, db_alarm_mult)
 		if _run_ended:
@@ -3026,7 +3026,7 @@ func _step_pickups(delta: float) -> void:
 				"magnet":
 					AudioSynth.play("merge", -4.0)
 					vfx.spawn_ring(player.position, 20.0, 240.0, Color("#7CC6FE"), 7.0, 0.45)
-					vfx.spawn_text(player.position + Vector2(0, -60), "🧲 全屏大吸铁石!!", Color("#7CC6FE"), 20, 1.1, true)
+					vfx.spawn_text(player.position + Vector2(0, -60), I18n.t("🧲 全屏大吸铁石!!", "🧲 Mega Magnet!!"), Color("#7CC6FE"), 20, 1.1, true)
 					for other in _pickups:
 						if is_instance_valid(other):
 							other.magnet_locked = true
@@ -3034,7 +3034,7 @@ func _step_pickups(delta: float) -> void:
 					AudioSynth.play("level_up", -3.0)
 					GameState.pending_chest_drafts += 1
 					vfx.spawn_starburst(player.position, 72.0, Color("#FFD166"), 12, 0.4)
-					vfx.spawn_text(player.position + Vector2(0, -64), "✨ 开启暴走觉醒宝箱!", Color("#FFB703"), 21, 1.1, true)
+					vfx.spawn_text(player.position + Vector2(0, -64), I18n.t("✨ 开启暴走觉醒宝箱!", "✨ Rampage Chest Opened!"), Color("#FFB703"), 21, 1.1, true)
 				"coin":
 					var gained := GameState.add_coins(maxi(1, pk.coin_value))
 					AudioSynth.play_coin()
@@ -3050,7 +3050,7 @@ func _step_pickups(delta: float) -> void:
 						if player.hp >= player.max_hp - 0.5:
 							var sh_gain := clampf(pk.heal_value * 0.45, 6.0, 12.0)
 							player.shield = minf(42.0, player.shield + sh_gain)
-							vfx.spawn_text(player.position + Vector2(0, -48), "💖 满血转盾 +%d!" % int(round(sh_gain)), Color("#7CC6FE"), 15, 0.85)
+							vfx.spawn_text(player.position + Vector2(0, -48), I18n.t("💖 满血转盾 +%d!", "💖 Overheal Shield +%d!") % int(round(sh_gain)), Color("#7CC6FE"), 15, 0.85)
 							AudioSynth.play("heal", -7.0, 1.18)
 						else:
 							player.heal(pk.heal_value, self)
@@ -3317,7 +3317,7 @@ func _on_shop_closed() -> void:
 			_pre_final_boss_timer = minf(_pre_final_boss_timer, 1.0)
 		else:
 			_pre_final_boss_timer = minf(_pre_final_boss_timer, 3.8)
-			vfx.spawn_text(player.position + Vector2(0, -76), "⚠️ 终极 Boss 即将降临！", Color("#FF5964"), 20, 1.8, true)
+			vfx.spawn_text(player.position + Vector2(0, -76), I18n.t("⚠️ 终极 Boss 即将降临！", "⚠️ Final Boss Approaching!"), Color("#FF5964"), 20, 1.8, true)
 	player.invuln_timer = maxf(player.invuln_timer, 0.90)
 	vfx.spawn_ring(player.position, 20.0, 145.0, Color("#64C987"), 6.5, 0.38, true)
 	_release_gui_focus()
@@ -3364,7 +3364,7 @@ func _on_shrine_option_picked(offer: Dictionary) -> void:
 			var hp_c := int(offer.get("hp_cost", 0))
 			if hp_c > 0 and player.hp > 1.0:
 				player.hp = maxf(1.0, player.hp - float(hp_c))
-				spawn_damage_taken_text(player.position + Vector2(0, -44), "-%d 血契" % hp_c)
+				spawn_damage_taken_text(player.position + Vector2(0, -44), I18n.t("-%d 血契", "-%d Pact") % hp_c)
 			var db_c := float(offer.get("db_cost", 0.0))
 			if db_c > 0.0:
 				raise_city_db(db_c)
@@ -3397,7 +3397,7 @@ func _on_shrine_option_picked(offer: Dictionary) -> void:
 				_spawn_enemy("scooter" if k % 2 == 0 else "alarm", player.position + Vector2(cos(sa), sin(sa)) * 460.0, diff, false, "", true)
 			AudioSynth.play("boss_boom", -5.0, 1.15)
 			vfx.spawn_ring(player.position, 24.0, 200.0, Color("#FF7A6B"), 8.0, 0.45, true)
-			vfx.spawn_text(player.position + Vector2(0, -76), "🔊 喧嚣赌约！伏兵来袭 · 黄金宝箱 +1!", Color("#FF7A6B"), 20, 1.8, true)
+			vfx.spawn_text(player.position + Vector2(0, -76), I18n.t("🔊 喧嚣赌约！伏兵来袭 · 黄金宝箱 +1!", "🔊 Noise Gamble! Ambush Wave · Gold Chest +1!"), Color("#FF7A6B"), 20, 1.8, true)
 		"coin_blessing":
 			player.heal(player.max_hp * float(offer.get("heal_pct", 0.45)), self)
 			player.shield = minf(60.0, player.shield + float(offer.get("shield_gain", 25.0)))
@@ -3405,13 +3405,13 @@ func _on_shrine_option_picked(offer: Dictionary) -> void:
 			GameState.draft_rerolls += int(offer.get("reroll_gain", 1))
 			AudioSynth.play("silence_bonus", -4.0, 1.1)
 			vfx.spawn_ring(player.position, 20.0, 180.0, Color("#64C987"), 7.5, 0.45, true)
-			vfx.spawn_text(player.position + Vector2(0, -72), "🪙 神龛静音祈愿！满血护盾 + 刷新+1!", Color("#4FB894"), 20, 1.5, true)
+			vfx.spawn_text(player.position + Vector2(0, -72), I18n.t("🪙 神龛静音祈愿！满血护盾 + 刷新+1!", "🪙 Quiet Prayer! Heal + Shield + Reroll +1!"), Color("#4FB894"), 20, 1.5, true)
 		_:
 			player.heal(float(offer.get("heal_flat", 12.0)), self)
 			lower_city_db(float(offer.get("db_drop", 10.0)))
 			AudioSynth.play("heal", -5.0, 1.05)
 			vfx.spawn_ring(player.position, 18.0, 140.0, Color("#7ED9B8"), 6.0, 0.40, true)
-			vfx.spawn_text(player.position + Vector2(0, -68), "🙏 静心祈福 · 状态回复!", Color("#4FB894"), 18, 1.2, true)
+			vfx.spawn_text(player.position + Vector2(0, -68), I18n.t("🙏 静心祈福 · 状态回复!", "🙏 Humble Blessing · HP Restored!"), Color("#4FB894"), 18, 1.2, true)
 	player.sync_max_hp()
 	build_engine.check_and_announce_milestones(self)
 	_release_gui_focus()
@@ -3426,7 +3426,7 @@ func _on_shrine_draft_declined() -> void:
 	if _draft_modal != null:
 		_draft_modal.close_draft()
 	player.invuln_timer = maxf(player.invuln_timer, 0.90)
-	vfx.spawn_text(player.position + Vector2(0, -68), "🚶 婉拒血契遗物，平安离开神龛", Color("#B983FF"), 18, 1.3, true)
+	vfx.spawn_text(player.position + Vector2(0, -68), I18n.t("🚶 婉拒血契遗物，平安离开神龛", "🚶 Declined Relics, Left Shrine Safely"), Color("#B983FF"), 18, 1.3, true)
 	_release_gui_focus()
 
 
@@ -3482,7 +3482,7 @@ func _apply_draft_choice(ch: Dictionary) -> void:
 		GameState.unlock_evolution(String(ch["id"]))
 		AudioSynth.play("ult", -4.0, 1.12)
 		vfx.spawn_starburst(player.position, 92.0, Color("#FFD166"), 14, 0.42)
-		vfx.spawn_text(player.position + Vector2(0, -86), "🌟 形态进化：%s %s!!" % [ch["icon"], ch["title"]], Color("#FFB703"), 21, 1.8, true)
+		vfx.spawn_text(player.position + Vector2(0, -86), I18n.t("🌟 形态进化：%s %s!!", "🌟 Evolution: %s %s!!") % [ch["icon"], ch["title"]], Color("#FFB703"), 21, 1.8, true)
 	elif kind == "buddy":
 		var lv := 0
 		if ch.has("replace_buddy_id"):

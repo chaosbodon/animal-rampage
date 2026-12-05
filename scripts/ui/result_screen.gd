@@ -132,13 +132,13 @@ func _build_ui() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 26 if compact else 28)
 	if GameState.victory:
-		title.text = "🌻 逃离成功！欢迎来到阳光大草地！"
+		title.text = I18n.t("🌻 逃离成功！欢迎来到阳光大草地！", "🌻 Escaped! Welcome to the Sunny Meadow!")
 		title.add_theme_color_override("font_color", UITheme.MINT_DARK)
 	elif endless_heroic:
-		title.text = "♾️ 无尽大暴走收官！成功突破 %d 轮循环！" % GameState.endless_loops
+		title.text = I18n.t("♾️ 无尽大暴走收官！成功突破 %d 轮循环！", "♾️ Endless Rampage Complete! Cleared %d Loop(s)!") % GameState.endless_loops
 		title.add_theme_color_override("font_color", Color("#8E5CE6"))
 	else:
-		title.text = "😵 哎呀，城市实在太吵啦…"
+		title.text = I18n.t("😵 哎呀，城市实在太吵啦…", "😵 Whew, the city got way too loud...")
 		title.add_theme_color_override("font_color", UITheme.CORAL)
 	v.add_child(title)
 
@@ -157,9 +157,15 @@ func _build_ui() -> void:
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.add_theme_font_size_override("font_size", 13 if compact else 14)
 	if GameState.victory:
-		sub.text = "%s 率领毛绒暴走小队砸哑了终极城市噪音 Boss，终于冲出喧闹城市在阳光草地打滚啦！(点小动物摸摸头庆祝~)" % adata["name"]
+		sub.text = I18n.t(
+			"%s 率领毛绒暴走小队砸哑了终极城市噪音 Boss，终于冲出喧闹城市在阳光草地打滚啦！(点小动物摸摸头庆祝~)",
+			"%s led the fluffy squad to silence the Final Boss and roll onto the sunny meadow! (Click hero to celebrate!)"
+		) % I18n.tx(adata["name"])
 	else:
-		sub.text = "%s 在逃离进度 %d%% 处暂时钻回纸箱歇口气… 花朵已存入「阳光工坊」，强化后再冲一次吧！" % [adata["name"], int(round(GameState.escape_progress))]
+		sub.text = I18n.t(
+			"%s 在逃离进度 %d%% 处暂时钻回纸箱歇口气… 花朵已存入「阳光工坊」，强化后再冲一次吧！",
+			"%s ducked into a box at %d%% escape progress... Sunflowers banked in Sunny Workshop—power up and try again!"
+		) % [I18n.tx(adata["name"]), int(round(GameState.escape_progress))]
 	v.add_child(sub)
 
 	var stat_card := PanelContainer.new()
@@ -180,31 +186,36 @@ func _build_ui() -> void:
 	var syn_names: Array[String] = []
 	for syn in DataCatalog.SYNERGIES:
 		if String(syn["id"]) in syn_ids:
-			syn_names.append("%s%s" % [syn["icon"], syn["name"]])
-	var syn_line := "✨ 激活羁绊：%s" % ("、".join(syn_names) if syn_names.size() > 0 else "无")
+			syn_names.append("%s%s" % [syn["icon"], I18n.tx(syn["name"])])
+	var sep := "、" if I18n.is_zh() else ", "
+	var syn_line := I18n.t("✨ 激活羁绊：%s", "✨ Synergies: %s") % (sep.join(syn_names) if syn_names.size() > 0 else I18n.t("无", "None"))
 	var mode_d: Dictionary = SaveManager.GAME_MODES.get(GameState.game_mode, SaveManager.GAME_MODES["normal"]) if SaveManager != null else {"icon": "🌿", "name": "舒适逃离"}
-	var extra_mode := (" · 无尽循环 %d 轮" % GameState.endless_loops) if GameState.game_mode == "endless" else ""
-	var asc_tag := (" · 🔥喧嚣Lv.%d" % GameState.ascension_level) if GameState.ascension_level > 0 else ""
-	var l_tag := (" [%s]" % String(GameState.get_loadout_data().get("name", ""))) if GameState.is_alt_loadout() else ""
-	var bond_str := "💕 亲密度 +%d（当前 Lv.%d%s）" % [bond_gain, bond_lv, " ⬆️升级!!" if bond_up else ""]
+	var extra_mode := (I18n.t(" · 无尽循环 %d 轮", " · Loop %d") % GameState.endless_loops) if GameState.game_mode == "endless" else ""
+	var asc_tag := (I18n.t(" · 🔥喧嚣Lv.%d", " · 🔥Asc.%d") % GameState.ascension_level) if GameState.ascension_level > 0 else ""
+	var l_tag := (" [%s]" % I18n.tx(String(GameState.get_loadout_data().get("name", "")))) if GameState.is_alt_loadout() else ""
+	var bond_str := I18n.t("💕 亲密度 +%d（当前 Lv.%d%s）", "💕 Bond +%d (Lv.%d%s)") % [bond_gain, bond_lv, I18n.t(" ⬆️升级!!", " ⬆️UP!!") if bond_up else ""]
 
-	var tower_str := ("📢 总基站：%d 座" % GameState.towers_smashed) if GameState.game_mode == "endless" else ("📢 基站：%d/%d" % [GameState.towers_smashed, GameState.TARGET_TOWERS])
-	var coin_str := "%d (结余 %d→+%d🌻)" % [GameState.total_coins_earned, coins_left, coin_bonus] if coin_bonus > 0 else ("%d" % GameState.total_coins_earned)
+	var tower_str := (I18n.t("📢 总基站：%d 座", "📢 Towers: %d") % GameState.towers_smashed) if GameState.game_mode == "endless" else (I18n.t("📢 基站：%d/%d", "📢 Towers: %d/%d") % [GameState.towers_smashed, GameState.TARGET_TOWERS])
+	var coin_str := (I18n.t("%d (结余 %d→+%d🌻)", "%d (left %d→+%d🌻)") % [GameState.total_coins_earned, coins_left, coin_bonus]) if coin_bonus > 0 else ("%d" % GameState.total_coins_earned)
 	var extra_sf := ""
 	if coin_bonus > 0:
-		extra_sf += " + 结余币 +%d 🌻" % coin_bonus
+		extra_sf += I18n.t(" + 结余币 +%d 🌻", " + Coins +%d 🌻") % coin_bonus
 	if bounty_earned > 0:
-		extra_sf += " + 悬赏 +%d 🌻" % bounty_earned
+		extra_sf += I18n.t(" + 悬赏 +%d 🌻", " + Bounties +%d 🌻") % bounty_earned
 	var stats := Label.new()
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats.add_theme_font_size_override("font_size", 13 if compact else 14)
-	stats.text = (
+	stats.text = I18n.t(
 		"%s %s%s%s%s   ⏱ 用时：%02d:%02d   %s\n" +
 		"💥 击飞：%d (👑精英 %d)   🔥 最高连击：%d   🪙 静音币：%s   🌟 进化：%d\n" +
 		"%s   ·   %s\n" +
-		"🌻 本局收获：+%d 阳光花朵%s（当前余额：%d 🌻）"
+		"🌻 本局收获：+%d 阳光花朵%s（当前余额：%d 🌻）",
+		"%s %s%s%s%s   ⏱ Time: %02d:%02d   %s\n" +
+		"💥 KOs: %d (👑Elites %d)   🔥 Max Combo: %d   🪙 Coins: %s   🌟 Evos: %d\n" +
+		"%s   ·   %s\n" +
+		"🌻 Earned: +%d Sunflowers%s (Total: %d 🌻)"
 	) % [
-		mode_d["icon"], mode_d["name"], extra_mode, asc_tag, l_tag, mins, secs, tower_str,
+		mode_d["icon"], I18n.tx(mode_d["name"]), extra_mode, asc_tag, l_tag, mins, secs, tower_str,
 		GameState.total_kills, GameState.elites_killed, GameState.max_combo, coin_str, GameState.hero_evolutions.size(),
 		syn_line, bond_str, earned, extra_sf, total_sf
 	]
@@ -228,20 +239,20 @@ func _build_ui() -> void:
 			var pv: int = int(pts.get(aid, 0))
 			if pv >= 2:
 				var ad: Dictionary = DataCatalog.BD_ARCHETYPES[aid]
-				arch_parts.append("%s%s(%d%s)" % [ad["icon"], ad["short"], pv, "★" if pv >= 4 else ""])
+				arch_parts.append("%s%s(%d%s)" % [ad["icon"], I18n.tx(ad["short"]), pv, "★" if pv >= 4 else ""])
 		var fus_parts: Array[String] = []
 		for f in DataCatalog.DUO_FUSIONS:
 			if String(f["id"]) in active_fusions:
-				fus_parts.append("💫%s" % f["name"])
+				fus_parts.append("💫%s" % I18n.tx(f["name"]))
 		if arch_parts.size() > 0 or fus_parts.size() > 0:
 			var blbl := Label.new()
 			blbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			blbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			blbl.add_theme_font_size_override("font_size", 12)
 			blbl.add_theme_color_override("font_color", UITheme.OUTLINE)
-			var line := "🧭 成型流派：" + ("  ".join(arch_parts) if arch_parts.size() > 0 else "自由混搭")
+			var line := I18n.t("🧭 成型流派：", "🧭 Build: ") + ("  ".join(arch_parts) if arch_parts.size() > 0 else I18n.t("自由混搭", "Hybrid"))
 			if fus_parts.size() > 0:
-				line += "   |   双核融合：" + " · ".join(fus_parts)
+				line += I18n.t("   |   双核融合：", "   |   Fusions: ") + " · ".join(fus_parts)
 			blbl.text = line
 			bdv.add_child(blbl)
 
@@ -250,19 +261,19 @@ func _build_ui() -> void:
 			var entries: Array = []
 			var h_dmg := float(GameState.damage_stats.get("hero", 0.0))
 			if h_dmg > 0.0:
-				entries.append({"name": "🐾 " + String(adata["short_name"]), "val": h_dmg, "col": UITheme.PINK})
+				entries.append({"name": "🐾 " + I18n.tx(String(adata["short_name"])), "val": h_dmg, "col": UITheme.PINK})
 			var f_dmg := float(GameState.damage_stats.get("fusions", 0.0))
 			if f_dmg > 0.0:
-				entries.append({"name": "💫 联动/融合/羁绊", "val": f_dmg, "col": Color("#FFB703")})
+				entries.append({"name": I18n.t("💫 联动/融合/羁绊", "💫 Fusions/Procs"), "val": f_dmg, "col": Color("#FFB703")})
 			var p_dmg := float(GameState.damage_stats.get("props", 0.0))
 			if p_dmg > 0.0:
-				entries.append({"name": "🚕 城市机关", "val": p_dmg, "col": UITheme.MINT})
+				entries.append({"name": I18n.t("🚕 城市机关", "🚕 Street Props"), "val": p_dmg, "col": UITheme.MINT})
 			var bd_map: Dictionary = GameState.damage_stats.get("buddies", {})
 			for bid in bd_map.keys():
 				var bv := float(bd_map[bid])
 				if bv > 0.0 and DataCatalog.BUDDIES.has(bid):
 					var binfo: Dictionary = DataCatalog.BUDDIES[bid]
-					entries.append({"name": "%s %s" % [binfo["icon"], binfo["name"]], "val": bv, "col": binfo["accent"]})
+					entries.append({"name": "%s %s" % [binfo["icon"], I18n.tx(binfo["name"])], "val": bv, "col": binfo["accent"]})
 			entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["val"]) > float(b["val"]))
 
 			var bar_grid := GridContainer.new()
@@ -320,7 +331,10 @@ func _build_ui() -> void:
 		al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		al.add_theme_font_size_override("font_size", 13)
 		al.add_theme_color_override("font_color", Color("#C93442"))
-		al.text = "🔥 解锁新喧嚣度挑战：%s %s！下次选角可调高难度收获更多花朵！" % [ad["icon"], ad["name"]]
+		al.text = I18n.t(
+			"🔥 解锁新喧嚣度挑战：%s %s！下次选角可调高难度收获更多花朵！",
+			"🔥 New Ascension Unlocked: %s %s! Raise difficulty next run for bonus Sunflowers!"
+		) % [ad["icon"], I18n.tx(ad["name"])]
 		asc_box.add_child(al)
 
 	var done_bounties: Array = summary.get("completed_bounties", [])
@@ -330,12 +344,12 @@ func _build_ui() -> void:
 		v.add_child(b_box)
 		var bp: Array[String] = []
 		for q in done_bounties:
-			bp.append("%s %s (+%d🌻)" % [q["icon"], q["title"], int(q["reward"])])
+			bp.append("%s %s (+%d🌻)" % [q["icon"], I18n.tx(q["title"]), int(q["reward"])])
 		var bl := Label.new()
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bl.add_theme_font_size_override("font_size", 13)
-		bl.text = "🎯 完成暴走悬赏：" + "  ·  ".join(bp)
+		bl.text = I18n.t("🎯 完成暴走悬赏：", "🎯 Bounties Cleared: ") + "  ·  ".join(bp)
 		b_box.add_child(bl)
 
 	var new_achs: Array = summary.get("new_achievements", [])
@@ -345,12 +359,12 @@ func _build_ui() -> void:
 		v.add_child(ach_box)
 		var ach_parts: Array[String] = []
 		for a in new_achs:
-			ach_parts.append("%s %s (+%d🌻)" % [a["icon"], a["title"], int(a["reward"])])
+			ach_parts.append("%s %s (+%d🌻)" % [a["icon"], I18n.tx(a["title"]), int(a["reward"])])
 		var ach_l := Label.new()
 		ach_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ach_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ach_l.add_theme_font_size_override("font_size", 13)
-		ach_l.text = "🏆 本局新解锁成就：" + "  ·  ".join(ach_parts)
+		ach_l.text = I18n.t("🏆 本局新解锁成就：", "🏆 New Trophies: ") + "  ·  ".join(ach_parts)
 		ach_box.add_child(ach_l)
 
 	var btns := HBoxContainer.new()
@@ -360,7 +374,7 @@ func _build_ui() -> void:
 
 	var retry_btn := Button.new()
 	retry_btn.custom_minimum_size = Vector2(185, 48)
-	retry_btn.text = "🐾 [Enter] 再暴走一局！"
+	retry_btn.text = I18n.t("🐾 [Enter] 再暴走一局！", "🐾 [Enter] Play Again!")
 	UITheme.style_button(retry_btn, UITheme.BUTTER, UITheme.TEXT_MAIN, 15)
 	retry_btn.pressed.connect(func():
 		AudioSynth.play("buy", -4.0)
@@ -371,7 +385,7 @@ func _build_ui() -> void:
 
 	var char_btn := Button.new()
 	char_btn.custom_minimum_size = Vector2(185, 48)
-	char_btn.text = "🐱 [X/C] 换只小动物"
+	char_btn.text = I18n.t("🐱 [X/C] 换只小动物", "🐱 [X/C] Swap Hero")
 	UITheme.style_button(char_btn, UITheme.SKY, UITheme.TEXT_MAIN, 15)
 	char_btn.pressed.connect(func():
 		AudioSynth.play("ui_click")
@@ -382,7 +396,7 @@ func _build_ui() -> void:
 
 	var menu_btn := Button.new()
 	menu_btn.custom_minimum_size = Vector2(185, 48)
-	menu_btn.text = "🏡 [ESC] 返回主菜单"
+	menu_btn.text = I18n.t("🏡 [ESC] 返回主菜单", "🏡 [ESC] Main Menu")
 	UITheme.style_button(menu_btn, UITheme.PINK, UITheme.TEXT_MAIN, 15)
 	menu_btn.pressed.connect(func():
 		AudioSynth.play("ui_click")

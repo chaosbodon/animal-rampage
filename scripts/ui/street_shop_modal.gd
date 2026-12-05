@@ -294,7 +294,7 @@ func _rebuild_ui() -> void:
 	_content.add_child(hdr)
 
 	var title := Label.new()
-	title.text = "🚚 街头盲盒补给车 · 第 %d 幕休整" % _act_idx
+	title.text = I18n.t("🚚 街头盲盒补给车 · 第 %d 幕休整", "🚚 Street Supply Van · Act %d Pit Stop") % _act_idx
 	title.add_theme_font_size_override("font_size", 24)
 	hdr.add_child(title)
 
@@ -306,7 +306,7 @@ func _rebuild_ui() -> void:
 	coin_pill.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#FFF7DC"), Color("#FFB703"), 14, 3, 2, 14, 6))
 	hdr.add_child(coin_pill)
 	var coin_lbl := Label.new()
-	coin_lbl.text = "🪙 静音币：%d" % GameState.quiet_coins
+	coin_lbl.text = I18n.t("🪙 静音币：%d", "🪙 Coins: %d") % GameState.quiet_coins
 	coin_lbl.add_theme_font_size_override("font_size", 17)
 	coin_lbl.add_theme_color_override("font_color", UITheme.OUTLINE)
 	coin_pill.add_child(coin_lbl)
@@ -314,7 +314,7 @@ func _rebuild_ui() -> void:
 	var sub := Label.new()
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 12)
-	sub.text = "按 [1~4] / 手柄[◀▶+A] 购买 · 🔒/[X] 锁定保留至下一幕 · [R/Y] 刷新 · [Enter/ESC/B] 离开（未买完可再次进店）"
+	sub.text = I18n.t("按 [1~4] / 手柄[◀▶+A] 购买 · 🔒/[X] 锁定保留至下一幕 · [R/Y] 刷新 · [Enter/ESC/B] 离开（未买完可再次进店）", "[1-4] or ◀▶+A to Buy · 🔒/[X] Lock for Next Act · [R/Y] Reroll · [Enter/ESC/B] Leave")
 	sub.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	_content.add_child(sub)
 
@@ -357,7 +357,7 @@ func _rebuild_ui() -> void:
 		if not sold:
 			var lock_btn := Button.new()
 			lock_btn.text = "🔒" if locked else "🔓"
-			lock_btn.tooltip_text = "锁定商品保留到下一次刷新/下一幕"
+			lock_btn.tooltip_text = I18n.t("锁定商品保留到下一次刷新/下一幕", "Lock item across rerolls & next act")
 			lock_btn.custom_minimum_size = Vector2(34, 26)
 			UITheme.style_button(lock_btn, Color("#FFD166") if locked else Color("#F4EDE4"), UITheme.TEXT_MAIN, 8)
 			lock_btn.focus_entered.connect(_set_focus_card.bind(idx, "lock_%d" % idx))
@@ -406,11 +406,11 @@ func _rebuild_ui() -> void:
 		var buy_btn := Button.new()
 		buy_btn.custom_minimum_size = Vector2(0, 40)
 		if sold:
-			buy_btn.text = "✅ 已售罄"
+			buy_btn.text = I18n.t("✅ 已售罄", "✅ Sold Out")
 			buy_btn.disabled = true
 			UITheme.style_button(buy_btn, Color("#E5DDD5"), UITheme.TEXT_MUTED, 12, false)
 		else:
-			buy_btn.text = "[%d] 🪙 %d 购买" % [idx + 1, cost]
+			buy_btn.text = I18n.t("[%d] 🪙 %d 购买", "[%d] 🪙 %d Buy") % [idx + 1, cost]
 			buy_btn.disabled = not afford
 			UITheme.style_button(buy_btn, it["color"] if afford else Color("#E5DDD5"), UITheme.TEXT_MAIN, 12, afford)
 			buy_btn.focus_entered.connect(_set_focus_card.bind(idx, "buy_%d" % idx))
@@ -426,7 +426,7 @@ func _rebuild_ui() -> void:
 
 	var reroll_btn := Button.new()
 	reroll_btn.custom_minimum_size = Vector2(240, 44)
-	reroll_btn.text = "🎲 [R] 刷新货架 (🪙 %d)" % _reroll_cost
+	reroll_btn.text = I18n.t("🎲 [R] 刷新货架 (🪙 %d)", "🎲 [R] Reroll Stock (🪙 %d)") % _reroll_cost
 	reroll_btn.disabled = GameState.quiet_coins < _reroll_cost
 	UITheme.style_button(reroll_btn, UITheme.CARD_WARM, UITheme.TEXT_MAIN, 14, not reroll_btn.disabled)
 	reroll_btn.focus_entered.connect(func(): _focus_target = "reroll")
@@ -436,7 +436,7 @@ func _rebuild_ui() -> void:
 
 	var go_btn := Button.new()
 	go_btn.custom_minimum_size = Vector2(260, 44)
-	go_btn.text = "▶ [Enter] 继续出城狂飙！"
+	go_btn.text = I18n.t("▶ [Enter] 继续出城狂飙！", "▶ [Enter] Back to the Rampage!")
 	UITheme.style_button(go_btn, UITheme.MINT, UITheme.TEXT_MAIN, 15)
 	go_btn.focus_entered.connect(func(): _focus_target = "go")
 	go_btn.pressed.connect(func():

@@ -175,6 +175,7 @@ func _ready() -> void:
 	await _test_m4_rig_and_vfx_layer_optimizations()
 	await _test_m4_art_assets_release_safety()
 	await _test_m4_iteration2_edge_cases()
+	_test_i18n_and_emoji_font()
 
 	if SaveManager != null:
 		_restore_save_manager_state(_sm_snap)
@@ -2628,7 +2629,8 @@ func _test_m3_combat_aim_buffering_interact_hud_and_grid() -> void:
 	Input.flush_buffered_events()
 	tut_arena.hud.update_hud()
 	var tut_kbm2 := tut_arena.hud._tutorial_label.text if tut_arena.hud._tutorial_label != null else ""
-	_assert(tut_kbm.find("或右键") >= 0 and tut_pad.find("A/RB") >= 0 and tut_pad.find("或右键") == -1 and tut_kbm2.find("或右键") >= 0, "BattleHUD updates _tutorial_label mid-run on kbm -> gamepad -> kbm switch")
+	var rmb_tok := "或右键" if I18n.is_zh() else "or RMB"
+	_assert(tut_kbm.find(rmb_tok) >= 0 and tut_pad.find("A/RB") >= 0 and tut_pad.find(rmb_tok) == -1 and tut_kbm2.find(rmb_tok) >= 0, "BattleHUD updates _tutorial_label mid-run on kbm -> gamepad -> kbm switch")
 
 	# 1180x720 responsive breakpoint check (narrow == 1, zero overlap) + 1280x720 wide mode check (narrow == 0, zero overlap)
 	tut_arena.hud._escape_label.text = "🔥狂飙 · 🌻 城市出口！击败 终极噪音 Boss！"
@@ -4379,5 +4381,34 @@ func _test_m4_iteration2_edge_cases() -> void:
 
 	arena.free()
 	_assert(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == 0, "M4 Iteration 2 regression checks leave 0 orphan nodes")
+
+
+func _test_i18n_and_emoji_font() -> void:
+	print("\n[43] Testing Bilingual I18n (Default EN / Switch ZH) & Bundled Emoji Font...")
+	var orig_lang := I18n.lang
+	_assert(I18n.lang == "en" and I18n.is_en(), "I18n defaults to English ('en')")
+	_assert(I18n.t("中文", "English") == "English", "I18n.t returns English when lang == 'en'")
+	_assert(I18n.tx("暴躁柴犬 · 阿柴") == "Grumpy Shiba · A-Chai", "I18n.tx translates DataCatalog hero name in EN")
+	_assert(I18n.tx("舒适逃离") == "Cozy Escape", "I18n.tx translates SaveManager mode name in EN")
+
+	I18n.set_lang("zh", false)
+	_assert(I18n.is_zh() and I18n.t("中文", "English") == "中文", "I18n.set_lang('zh') switches cleanly to Chinese")
+	_assert(I18n.tx("暴躁柴犬 · 阿柴") == "暴躁柴犬 · 阿柴", "I18n.tx preserves Chinese strings in ZH mode")
+
+	I18n.set_lang(orig_lang, false)
+	_assert(ResourceLoader.exists("res://assets/fonts/emoji_font.ttf"), "Bundled Twemoji color font exists in res://assets/fonts/emoji_font.ttf")
+	var ui_f := UITheme.get_font()
+	var disp_f := UITheme.get_display_font()
+	var emojis: Array[String] = ["🌻", "🏆", "👑", "🎵", "⚡", "💥", "🌸", "🔥", "🐾", "🪩", "🪷", "🪙", "🧋", "🦔", "🔄"]
+	var missing_ui: Array[String] = []
+	var missing_disp: Array[String] = []
+	for ch: String in emojis:
+		var cp: int = ch.unicode_at(0)
+		if not ui_f.has_char(cp):
+			missing_ui.append(ch)
+		if not disp_f.has_char(cp):
+			missing_disp.append(ch)
+	_assert(missing_ui.is_empty(), "UITheme.get_font() renders all sampled emojis via bundled emoji_font.ttf (missing=%s)" % str(missing_ui))
+	_assert(missing_disp.is_empty(), "UITheme.get_display_font() renders all sampled emojis via bundled emoji_font.ttf (missing=%s)" % str(missing_disp))
 
 
