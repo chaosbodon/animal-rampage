@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="gBasket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE494"/>
+      <stop offset="100%" stop-color="#F5B43B"/>
+    </linearGradient>
+    <linearGradient id="gFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9EF0D6"/>
+      <stop offset="100%" stop-color="#4EC6A4"/>
+    </linearGradient>
+    <linearGradient id="gSeat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFB0C4"/>
+      <stop offset="100%" stop-color="#E86A8C"/>
+    </linearGradient>
+  </defs>
+  <!-- Chunky tires with rim & spokes -->
+  <g>
+    <circle cx="68" cy="176" r="42" fill="#5D4638" stroke="#4A3528" stroke-width="9"/>
+    <circle cx="68" cy="176" r="30" fill="#FFFDF8" stroke="#4A3528" stroke-width="6"/>
+    <path d="M68 148 L68 204 M40 176 L96 176 M48 156 L88 196 M88 156 L48 196" stroke="#D8C7B6" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="68" cy="176" r="12" fill="url(#gFrame)" stroke="#4A3528" stroke-width="5"/>
+    <circle cx="65" cy="173" r="3.5" fill="#FFFDF8"/>
+  </g>
+  <g>
+    <circle cx="188" cy="176" r="42" fill="#5D4638" stroke="#4A3528" stroke-width="9"/>
+    <circle cx="188" cy="176" r="30" fill="#FFFDF8" stroke="#4A3528" stroke-width="6"/>
+    <path d="M188 148 L188 204 M160 176 L216 176 M168 156 L208 196 M208 156 L168 196" stroke="#D8C7B6" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="188" cy="176" r="12" fill="url(#gFrame)" stroke="#4A3528" stroke-width="5"/>
+    <circle cx="185" cy="173" r="3.5" fill="#FFFDF8"/>
+  </g>
+  <!-- Mudguards -->
+  <path d="M36 146 Q68 122 100 146" fill="none" stroke="#4A3528" stroke-width="14" stroke-linecap="round"/>
+  <path d="M36 146 Q68 122 100 146" fill="none" stroke="#7ED9B8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M156 146 Q188 122 220 146" fill="none" stroke="#4A3528" stroke-width="14" stroke-linecap="round"/>
+  <path d="M156 146 Q188 122 220 146" fill="none" stroke="#7ED9B8" stroke-width="7" stroke-linecap="round"/>
+  <!-- Mint tubular frame -->
+  <path d="M68 176 L112 108 L172 114 L188 176 M112 108 L130 174 L68 176 M172 114 L164 82 L148 78" fill="none" stroke="#4A3528" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68 176 L112 108 L172 114 L188 176 M112 108 L130 174 L68 176 M172 114 L164 82 L148 78" fill="none" stroke="url(#gFrame)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pedal crank -->
+  <circle cx="130" cy="174" r="13" fill="#FFD166" stroke="#4A3528" stroke-width="6"/>
+  <circle cx="130" cy="174" r="4.5" fill="#FFFDF8"/>
+  <!-- Cute pink seat & shiny yellow bell -->
+  <rect x="84" y="88" width="48" height="20" rx="10" fill="url(#gSeat)" stroke="#4A3528" stroke-width="7"/>
+  <ellipse cx="102" cy="94" rx="12" ry="3.5" fill="#FFFDF8" opacity="0.65"/>
+  <circle cx="154" cy="70" r="11" fill="#FFD166" stroke="#4A3528" stroke-width="6"/>
+  <circle cx="151" cy="67" r="3" fill="#FFFDF8"/>
+  <!-- Cozy front wicker basket -->
+  <rect x="166" y="64" width="56" height="46" rx="13" fill="url(#gBasket)" stroke="#4A3528" stroke-width="8"/>
+  <path d="M174 82 L214 82 M174 96 L214 96 M186 70 L186 104 M202 70 L202 104" stroke="#B87A1E" stroke-width="4.5" stroke-linecap="round" opacity="0.72"/>
+  <ellipse cx="184" cy="72" rx="12" ry="4" fill="#FFFDF8" opacity="0.6"/>
+</svg>

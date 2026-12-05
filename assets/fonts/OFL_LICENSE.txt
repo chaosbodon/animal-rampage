@@ -1,0 +1,12 @@
+SIL Open Font License 1.1 — Bundled Commercial-Free Game Fonts
+==============================================================
+
+1. Primary UI & Body Font (assets/fonts/game_font.ttf)
+   Font: Noto Sans SC (Variable Weight — Google Fonts / Adobe Source Han Sans)
+   License: SIL Open Font License (OFL) Version 1.1
+   Source: https://github.com/google/fonts/tree/main/ofl/notosanssc
+
+2. Display, Title & Combat Damage Font (assets/fonts/game_display_font.ttf)
+   Font: Smiley Sans (得意黑 v2.0.1 — Atelier Anchor)
+   License: SIL Open Font License (OFL) Version 1.1
+   Source: https://github.com/atelier-anchor/smiley-sans

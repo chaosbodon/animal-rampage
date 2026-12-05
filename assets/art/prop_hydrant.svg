@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="gHyd" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF9BA3"/>
+      <stop offset="50%" stop-color="#FA6472"/>
+      <stop offset="100%" stop-color="#D93D4E"/>
+    </linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE699"/>
+      <stop offset="100%" stop-color="#F5B43B"/>
+    </linearGradient>
+  </defs>
+  <!-- Top golden valve nut -->
+  <circle cx="128" cy="44" r="15" fill="url(#gGold)" stroke="#4A3528" stroke-width="8"/>
+  <circle cx="124" cy="40" r="4" fill="#FFFDF8"/>
+  <!-- Rounded top dome (clean ellipse so ThorVG renders 100% reliably!) -->
+  <ellipse cx="128" cy="86" rx="54" ry="38" fill="url(#gHyd)" stroke="#4A3528" stroke-width="10"/>
+  <ellipse cx="104" cy="68" rx="14" ry="6.5" fill="#FFFFFF" opacity="0.55" transform="rotate(-24 104 68)"/>
+  <!-- Side water nozzle caps -->
+  <rect x="46" y="106" width="164" height="38" rx="16" fill="url(#gGold)" stroke="#4A3528" stroke-width="9"/>
+  <circle cx="58" cy="125" r="7" fill="#FFF8EE" stroke="#4A3528" stroke-width="4"/>
+  <circle cx="198" cy="125" r="7" fill="#FFF8EE" stroke="#4A3528" stroke-width="4"/>
+  <!-- Plump coral hydrant cylinder -->
+  <rect x="74" y="86" width="108" height="124" rx="20" fill="url(#gHyd)" stroke="#4A3528" stroke-width="10"/>
+  <!-- Rim collar separating dome & body -->
+  <rect x="64" y="78" width="128" height="20" rx="10" fill="#FF7C87" stroke="#4A3528" stroke-width="8"/>
+  <!-- Base flange -->
+  <rect x="56" y="194" width="144" height="26" rx="13" fill="#E34B5A" stroke="#4A3528" stroke-width="9"/>
+  <!-- Center front water port + glossy shine -->
+  <circle cx="128" cy="140" r="22" fill="#FFF8EE" stroke="#4A3528" stroke-width="7"/>
+  <circle cx="128" cy="140" r="11" fill="#7CC6FE" stroke="#4A3528" stroke-width="5"/>
+  <circle cx="125" cy="137" r="3.5" fill="#FFFDF8"/>
+  <path d="M90 112 L90 178" stroke="#FFFDF8" stroke-width="9" stroke-linecap="round" opacity="0.42"/>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="gCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7D5A8"/>
+      <stop offset="65%" stop-color="#E2AE72"/>
+      <stop offset="100%" stop-color="#C98F52"/>
+    </linearGradient>
+    <linearGradient id="gLid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFEAC7"/>
+      <stop offset="100%" stop-color="#F1C388"/>
+    </linearGradient>
+    <linearGradient id="gTape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFA6BE"/>
+      <stop offset="100%" stop-color="#F27294"/>
+    </linearGradient>
+  </defs>
+  <!-- Main cardboard box body -->
+  <rect x="42" y="66" width="172" height="148" rx="24" fill="url(#gCard)" stroke="#4A3528" stroke-width="10"/>
+  <!-- Soft under-lid shadow band -->
+  <rect x="48" y="88" width="160" height="14" fill="#A86E38" opacity="0.32"/>
+  <!-- Plump lid -->
+  <rect x="32" y="50" width="192" height="40" rx="15" fill="url(#gLid)" stroke="#4A3528" stroke-width="9"/>
+  <path d="M52 62 L92 62" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
+  <!-- Pastel pink sealing tape ribbon -->
+  <rect x="108" y="50" width="40" height="164" fill="url(#gTape)" stroke="#4A3528" stroke-width="7"/>
+  <path d="M118 62 L118 202" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  <!-- Barcode / shipping tag on left -->
+  <rect x="56" y="114" width="40" height="28" rx="7" fill="#FFFDF8" stroke="#4A3528" stroke-width="5"/>
+  <path d="M64 124 L88 124 M64 132 L80 132" stroke="#836958" stroke-width="4" stroke-linecap="round"/>
+  <!-- Cute paw fragile sticker on right -->
+  <rect x="156" y="132" width="44" height="44" rx="11" fill="#FFFDF8" stroke="#4A3528" stroke-width="6"/>
+  <circle cx="178" cy="158" r="8.5" fill="#FFB703"/>
+  <circle cx="169" cy="146" r="4.2" fill="#FFB703"/>
+  <circle cx="178" cy="143" r="4.2" fill="#FFB703"/>
+  <circle cx="187" cy="146" r="4.2" fill="#FFB703"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="gTea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE6F0"/>
+      <stop offset="55%" stop-color="#FFB7CE"/>
+      <stop offset="100%" stop-color="#F289AC"/>
+    </linearGradient>
+    <linearGradient id="gCream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFF0DF"/>
+    </linearGradient>
+  </defs>
+  <!-- Striped boba straw -->
+  <path d="M132 78 L152 22 L174 28 L152 82 Z" fill="#FF7A95" stroke="#4A3528" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M144 44 L165 50 M139 60 L159 66" stroke="#FFFDF8" stroke-width="6" stroke-linecap="round"/>
+  <!-- Whipped cream dome lid (clean ellipse so ThorVG renders 100% reliably!) -->
+  <ellipse cx="128" cy="86" rx="64" ry="38" fill="url(#gCream)" stroke="#4A3528" stroke-width="9"/>
+  <ellipse cx="106" cy="64" rx="18" ry="7.5" fill="#FFFFFF" opacity="0.88" transform="rotate(-18 106 64)"/>
+  <!-- Cute cherry on whipped cream dome -->
+  <circle cx="118" cy="50" r="11" fill="#FF6B8B" stroke="#4A3528" stroke-width="6"/>
+  <circle cx="115" cy="47" r="3.2" fill="#FFFDF8"/>
+  <!-- Cup body -->
+  <path d="M68 90 L188 90 L170 214 Q167 224 128 224 Q89 224 86 214 Z" fill="url(#gTea)" stroke="#4A3528" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Lid rim collar -->
+  <rect x="56" y="78" width="144" height="22" rx="11" fill="#FFF6EC" stroke="#4A3528" stroke-width="9"/>
+  <!-- Soft cel-shading highlight strip on left -->
+  <path d="M84 108 L97 204" stroke="#FFFDF8" stroke-width="10" stroke-linecap="round" opacity="0.48"/>
+  <!-- Glossy tapioca pearls at bottom -->
+  <g>
+    <circle cx="104" cy="198" r="12" fill="#4A3528"/><circle cx="100" cy="194" r="3.5" fill="#FFFDF8" opacity="0.8"/>
+    <circle cx="128" cy="204" r="12" fill="#4A3528"/><circle cx="124" cy="200" r="3.5" fill="#FFFDF8" opacity="0.8"/>
+    <circle cx="152" cy="198" r="12" fill="#4A3528"/><circle cx="148" cy="194" r="3.5" fill="#FFFDF8" opacity="0.8"/>
+    <circle cx="116" cy="178" r="11" fill="#4A3528"/><circle cx="112" cy="174" r="3.2" fill="#FFFDF8" opacity="0.8"/>
+    <circle cx="141" cy="178" r="11" fill="#4A3528"/><circle cx="137" cy="174" r="3.2" fill="#FFFDF8" opacity="0.8"/>
+  </g>
+  <!-- Kawaii face sticker -->
+  <circle cx="109" cy="136" r="6.5" fill="#4A3528"/>
+  <circle cx="107" cy="134" r="2" fill="#FFFDF8"/>
+  <circle cx="147" cy="136" r="6.5" fill="#4A3528"/>
+  <circle cx="145" cy="134" r="2" fill="#FFFDF8"/>
+  <path d="M120 146 Q128 155 136 146" fill="none" stroke="#4A3528" stroke-width="5.5" stroke-linecap="round"/>
+  <ellipse cx="96" cy="145" rx="9" ry="5.5" fill="#FF6B8B" opacity="0.65"/>
+  <ellipse cx="160" cy="145" rx="9" ry="5.5" fill="#FF6B8B" opacity="0.65"/>
+</svg>
